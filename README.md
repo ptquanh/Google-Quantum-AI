@@ -120,12 +120,13 @@ Các giải bổ sung vẫn chịu yêu cầu của cuộc thi về giấy phép
 
 ## Hướng phát triển lời giải
 
-- Xây dựng pipeline kiểm chứng lặp lại được cho từng benchmark.
-- Ghi log đầy đủ: commit, hash mạch, số qubit, Toffoli/T count, sai số và cost.
-- Bắt đầu từ baseline, chỉ thay đổi một nhóm tối ưu mỗi thí nghiệm để đo đóng góp.
-- Tìm Pareto frontier giữa số qubit, số cổng và sai số thay vì chỉ tối ưu một đại lượng.
-- Dùng AI agent để đề xuất phép biến đổi, nhưng luôn lấy verifier làm nguồn xác nhận cuối cùng.
-- Tách riêng tối ưu từng task, sau đó theo dõi ảnh hưởng đến geometric mean tổng.
+Kế hoạch hiện tại: [Cải thiện trực tiếp notebook từ baseline 28.09486](IMPROVEMENT_PLAN.md).
+
+- Dùng nguyên notebook `qcc-gap-3-residue-repair-and-c43-native-compiler(1).ipynb` đã được người dùng chạy thành công đạt **28.09486** làm baseline; không có giai đoạn P0 dựng lại baseline.
+- Sửa hoặc thêm cell tối ưu vào notebook hiện có, tái sử dụng runtime, verifier và phần đóng gói.
+- Ưu tiên mở rộng compiler DQI và tối ưu ANGLE loader chemistry; tiếp theo thử refit có ngân sách giới hạn và tối ưu invsqrt.
+- Kiểm chứng candidate mới, giữ baseline làm phương án dự phòng và chỉ ghép các cải tiến tương thích.
+- Các mốc điểm trong plan là kịch bản tính toán; chưa có kết quả tối ưu mới.
 
 ## Tài nguyên chính thức
 
