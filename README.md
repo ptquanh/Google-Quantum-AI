@@ -42,14 +42,14 @@ Trong đó:
 
 Điểm tổng là trung bình nhân của mức cải thiện so với baseline trên cả ba benchmark:
 
-$
+```math
 \text{Score}
 =
 \left(
 \prod_{b=1}^{3}
 \frac{\text{cost}^{\mathrm{ref}}_b}{\text{cost}_b}
 \right)^{1/3}
-$
+```
 
 **Điểm càng cao càng tốt.** Vì dùng trung bình nhân, một task yếu có thể kéo giảm đáng kể điểm tổng; tối ưu cân bằng cả ba task thường quan trọng hơn chỉ tập trung vào một task.
 
