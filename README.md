@@ -25,31 +25,31 @@ Các mạch trong cuộc thi thuộc họ **kickmix**: logic cổ điển khả 
 
 | Task | Lĩnh vực | Bài toán tối ưu | Chi phí |
 |---|---|---|---|
-| `invsqrt` | Năng lượng nhiệt hạch | Nén mạch pha nghịch đảo căn bậc hai cố định (1/\sqrt{x}) dùng trong mô phỏng tương tác Coulomb | (Q \times C), với (C = \text{Toffolis} + \text{T gates}/4) |
-| `dqi` | Tối ưu tổ hợp | Tối ưu bộ giải mã syndrome Reed–Solomon khả nghịch cho Decoded Quantum Interferometry | (R(\epsilon_+) \times Q^2 \times T) |
-| `dfthcsos` | Hóa học lượng tử & năng lượng sạch | Đồng tối ưu tensor factorization, cây Givens rotation và QROM cho mô phỏng FeMoCo | (\lambda_{\mathrm{eff}} \times T \times Q) |
+| `invsqrt` | Năng lượng nhiệt hạch | Nén mạch pha nghịch đảo căn bậc hai cố định $1/\sqrt{x}$ dùng trong mô phỏng tương tác Coulomb | $Q \times C$, với $C = \text{Toffolis} + \text{T gates}/4$ |
+| `dqi` | Tối ưu tổ hợp | Tối ưu bộ giải mã syndrome Reed–Solomon khả nghịch cho Decoded Quantum Interferometry | $R(\epsilon_+) \times Q^2 \times T$ |
+| `dfthcsos` | Hóa học lượng tử & năng lượng sạch | Đồng tối ưu tensor factorization, cây Givens rotation và QROM cho mô phỏng FeMoCo | $\lambda_{\mathrm{eff}} \times T \times Q$ |
 
 Trong đó:
 
-- (Q): số qubit mỗi shot.
-- (T): số cổng Toffoli mỗi shot.
-- (\epsilon_+): cận tin cậy trên của tỉ lệ lỗi decoder trong task `dqi`.
-- (R(\epsilon)=\frac{\ln 2}{-\ln(\frac{1}{2}+2\sqrt{\epsilon})}).
-- (\lambda_{\mathrm{eff}}=\sqrt{E_{\mathrm{gap}}(2\Lambda-E_{\mathrm{gap}})}).
+- $Q$: số qubit mỗi shot.
+- $T$: số cổng Toffoli mỗi shot.
+- $\epsilon_+$: cận tin cậy trên của tỉ lệ lỗi decoder trong task `dqi`.
+- $R(\epsilon)=\frac{\ln 2}{-\ln(\frac{1}{2}+2\sqrt{\epsilon})}$.
+- $\lambda_{\mathrm{eff}}=\sqrt{E_{\mathrm{gap}}(2\Lambda-E_{\mathrm{gap}})}$.
 - Với `dfthcsos`, mạch `ANGLE` rộng hơn **128 qubit** sẽ bị từ chối.
 
 ## Cách tính điểm
 
 Điểm tổng là trung bình nhân của mức cải thiện so với baseline trên cả ba benchmark:
 
-[
+$
 \text{Score}
 =
 \left(
 \prod_{b=1}^{3}
 \frac{\text{cost}^{\mathrm{ref}}_b}{\text{cost}_b}
 \right)^{1/3}
-]
+$
 
 **Điểm càng cao càng tốt.** Vì dùng trung bình nhân, một task yếu có thể kéo giảm đáng kể điểm tổng; tối ưu cân bằng cả ba task thường quan trọng hơn chỉ tập trung vào một task.
 
