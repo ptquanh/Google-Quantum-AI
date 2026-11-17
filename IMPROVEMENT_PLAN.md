@@ -1,184 +1,267 @@
-# Kế hoạch cải thiện notebook từ baseline 28.09486
+# Kế hoạch cải thiện điểm từ baseline 28.09486
 
-Cập nhật: 16/11/2026. Trạng thái: kế hoạch đã chốt, chưa triển khai các thí nghiệm.
+Cập nhật: 17/11/2026. P1A–P2B đã thử nhưng chưa tăng điểm public. Bước tiếp theo: **P3A — thay chiều factorization chemistry**, có bước sàng lọc tài nguyên trước khi refit dài.
 
-## 1. Baseline đã được xác nhận — không có giai đoạn dựng lại P0
+Tài liệu này cập nhật kế hoạch, không xác nhận đã triển khai P3 hay đã có candidate tăng điểm.
 
-Dùng trực tiếp notebook người dùng đã gửi và chạy thành công:
+## 1. Mục tiêu và nguyên tắc
 
-- File: `qcc-gap-3-residue-repair-and-c43-native-compiler(1).ipynb`.
-- Điểm người dùng xác nhận: **28.09486**.
-- Điểm local lưu trong notebook: **28.094875356507906**.
-- Nguồn công khai: [boristown — QCC: Gap-3 Residue Repair and C43 Native Compiler](https://www.kaggle.com/code/boristown/qcc-gap-3-residue-repair-and-c43-native-compiler).
-- Các nhận xét trong kế hoạch áp dụng cho file đã gửi; notebook công khai có thể được cập nhật sau đó.
+- Giữ baseline đã nộp thành công **28.09486**; không dựng lại một milestone P0.
+- Ưu tiên thay đổi có cơ sở giảm cost toàn task. Mục tiêu đầu tiên là khoảng **1% cost của một task**, chưa phải cam kết kết quả.
+- Phân biệt rõ: cải thiện mô hình ước lượng, cải thiện được verifier xác nhận, và điểm public thực tế.
+- Không tiếp tục tăng iterations trên cấu trúc cũ chỉ vì optimizer vẫn chạy. Mỗi nhánh phải có giả thuyết mới, phép đo, ngân sách và điều kiện dừng.
+- Những cải thiện nhỏ nhưng ổn định vẫn được lưu. Ngưỡng ưu tiên ngân sách không phải ngưỡng loại bỏ mọi cải thiện nhỏ.
+- Tái sử dụng notebook, runtime, verifier và đóng gói hiện có. Không tách việc thử nghiệm thành một dự án xây framework.
 
-**Chấp nhận notebook này làm baseline ngay.** Không dành một milestone để tái tạo baseline, xây framework mới hoặc chạy lại toàn bộ baseline trước khi bắt đầu cải thiện. Giữ các cell dựng artifact, runtime, verifier và đóng gói hiện có; sửa hoặc thêm cell tối ưu trực tiếp vào một phiên bản cải tiến của notebook.
+## 2. Baseline và bằng chứng hiện tại
 
-Bản gốc là mốc đối chiếu và phương án dự phòng. Các cell kiểm chứng sẵn có vẫn dùng để kiểm tra kết quả mới; việc bỏ P0 không có nghĩa bỏ kiểm chứng thay đổi.
+Nguồn gốc: [boristown — QCC: Gap-3 Residue Repair and C43 Native Compiler](https://www.kaggle.com/code/boristown/qcc-gap-3-residue-repair-and-c43-native-compiler). Dùng bản notebook đã được người dùng chạy, không tự chuyển sang phiên bản upstream mới.
 
-Tài liệu này là plan; chưa phải notebook cải tiến hoặc kết quả tăng điểm đã đo.
+- Bản gốc: [notebooks/best/qcc-gap-3-residue-repair-and-c43-native-compiler(1).ipynb](notebooks/best/qcc-gap-3-residue-repair-and-c43-native-compiler%281%29.ipynb).
+- Public score: **28.09486**.
+- Local GM đối chiếu: **28.094875356507906**.
 
-## 2. Số liệu đối chiếu đã có
-
-| Task | Cost trong lượt salt rỗng | Đặc điểm bản hiện tại |
+| Task | Cost trong lượt salt rỗng | Tài nguyên bản hiện tại |
 |---|---:|---|
 | invsqrt | 75006.37653863191 | 44 qubit |
 | dqi | 347375470571.73334 | 890 qubit |
-| dfthcsos | 294762632.0817748 | T = 14712; Q = 427; lambda_eff = 46.92160235009843; 4025 Toffoli/pass |
+| dfthcsos | 294762632.0817748 | T = 14712; Q = 427; lambda_eff = 46.92160235009843 |
 
-Hash thành phần đang hoạt động, lấy từ notebook:
-
-| Thành phần | SHA-256 |
+| Thành phần baseline | SHA-256 |
 |---|---|
 | invsqrt.kmb | `f2cdab0b7afc2e76aca12451113ef618e6f7e575a35a29f58264602dafb48726` |
 | dqi.kmb | `ccc2ab84ed713901c5642c58890fc664a16a4842c1ebdc80edb56b11c96d6c8d` |
 | dfthcsos/submission.npz | `bdae290f5d6ba5282d3c91c9d4c96479c6dce8c161a8dbf92332a38723dd935b` |
 
-Notebook hiện tại chủ yếu khôi phục artifact đã tối ưu rồi kiểm chứng. Script `refit_dfthc_v2.py` được ghi ra đĩa nhưng không được gọi để tìm kiếm trong luồng chạy chính. Vì vậy, cần thêm bước tạo candidate mới vào notebook.
+Giữ manifest đủ 18 thành phần từ notebook; ba hash trên không thay thế manifest đầy đủ. Giữ attribution, LICENSE và NOTICE của các nguồn kế thừa.
 
-Các archive 4033, script chuẩn bị 4030 và ghi chú C43 là tài liệu lịch sử; không dùng kết quả của chúng thay cho kiểm chứng candidate trên bộ 4025 hiện tại.
+### Kết quả P1–P2 và phạm vi kết luận
 
-## 3. Thứ tự triển khai
-
-| Ưu tiên | Thay đổi trực tiếp trong notebook | Đầu ra cần có |
+| Nhánh | Quan sát | Quyết định |
 |---|---|---|
-| P1-A | Mở rộng phép tối ưu mạch DQI | Candidate DQI mới, cost và lỗi so với mốc đã có |
-| P1-B | Tối ưu các ANGLE loader chemistry | Bộ loader tương thích, cost toàn chemistry giảm |
-| P2-A | Thực sự chạy refit chemistry với ngân sách giới hạn | Factorization mới và cost được verifier xác nhận |
-| P2-B | Tối ưu lịch tính/uncompute của invsqrt | Candidate giảm tích qubit × chi phí cổng |
-| P3 | Thay cấu trúc factorization chemistry | Bộ factorization/loader mới nếu P1–P2 không còn đủ dư địa |
+| P1A — DQI compiler | Các phép rewrite đã thử không sinh candidate giảm cost | Tạm dừng cùng bộ mẫu; chưa kết luận DQI hết dư địa |
+| P1B — ANGLE loader | Các phép tối ưu đã thử không giảm chi phí | Không tiếp tục quét lại cùng mẫu trên cùng artifact |
+| P2A — refit W/H2_I | Chemistry cost 294762631.41066974; local GM 28.09487537782971; tăng khoảng 2.13e-8; public vẫn 28.09486 | Dừng refit dài trên cấu trúc và cách khởi tạo hiện tại |
+| P2B — invsqrt | Kết thúc `no_screened_improvement`; không có candidate chạy verifier chính thức | Chuyển sang thay cấu trúc; không coi screen là bằng chứng bất khả thi |
 
-Thực hiện từng nhánh thay đổi, đo kết quả rồi mới ghép những cải tiến tương thích. Không cần làm hết các nhánh mới có notebook sử dụng được: mỗi nhánh thành công có thể tạo một phiên bản notebook hoàn chỉnh.
+[P2A notebook](notebooks/experiments/qcc-p2a-chemistry-refit.ipynb) có ngân sách refit 30 phút; lần chạy đã nhận mất khoảng 40 phút 30 giây cho toàn notebook. [P2B notebook](notebooks/experiments/qcc-p2b-invsqrt-optimization.ipynb) đã chạy khoảng 93 giây. Đây là thời gian quan sát của hai lần chạy, không phải dự báo thời gian P3.
 
-### P1-A — Mở rộng compiler DQI
+Chi tiết P2B cần giữ khi chọn hướng mới:
 
-Cơ sở: `_apply_hw27()` trong bộ vá hiện tại chỉ tìm target qubit 864 và chốt đúng 8 vị trí. `_apply_cmerge()` chỉ xử lý một số mẫu CCX liên tiếp.
+- Tái sử dụng dây affine không tìm được cách xuống 43Q; đây không phải chứng minh mọi lịch tính 43Q đều bất khả thi.
+- Gộp Toffoli theo phép biến đổi đã triển khai: không giảm cổng.
+- Refit các góc hiện có không giảm cost ước lượng.
+- Bỏ góc nhỏ nhất không khả thi trong miền refit đã thử; không suy rộng sang mọi biểu diễn.
+- Thêm một góc làm margin tốt hơn nhưng tăng số fine rotations từ 33 lên 34; cost ước lượng tăng từ 75006.42554 lên 75121.00655.
+- Screen bao phủ mọi x hợp lệ trên hai luồng measurement xác định; không bao phủ mọi nhánh measurement và không thay verifier chính thức.
 
-Các sửa đổi:
+### Bài học bắt buộc đưa vào P3
 
-1. Thêm cell tối ưu sau khi notebook khôi phục được DQI `ccc2ab84`.
-2. Tổng quát hóa tìm kiếm HW-27 sang mọi target phù hợp. Không áp lại 8 phép vá đã có trong baseline.
-3. Kiểm tra đầy đủ target, control, classical record và điều kiện pha trước khi thay CCX bằng HMR + CZ có điều kiện.
-4. Mở rộng control merge sang cửa sổ lớn hơn, chỉ di chuyển cổng khi xác nhận giao hoán và không vi phạm phụ thuộc.
-5. Nếu ít cơ hội giảm cổng, phân tích vòng đời ancilla để thử tái sử dụng qubit và các lịch tính lại.
-6. Ghi số ứng viên tìm thấy, số phép biến đổi được chấp nhận, Q, T, lỗi và cost thực tế.
+1. Công thức dự phóng P2A cũ đã thiếu một lượt ANGLE: phải tính cả forward/reverse. Baseline là **4025 Toffoli/pass, 8050 cho hai lượt, 14712 toàn block encoding**.
+2. Q, T và cách làm tròn phải lấy từ runtime chính thức đang gắn với notebook. Không trộn công thức của paper, bản runtime khác hoặc archive lịch sử vào số liệu hiện tại.
+3. Không coi tên upstream có “C43” là bằng chứng factorization đang dùng C43. Mảng được đọc trong P2A có `W.shape = (8, 143, 44)`, `H2_I.shape = (8, 44)`.
+4. Không báo `verified_improvement` chỉ vì chênh lệch float cực nhỏ. Phải ghi cả độ lớn cải thiện, biên số học và độ ổn định.
+5. “Không có candidate mới” là kết quả hợp lệ. Notebook cần nói rõ kết luận và vẫn cung cấp bản submission dự phòng theo mục 7.
 
-Tiêu chí: giảm `R(epsilon_plus) × Q² × T`, không chỉ giảm số cổng tĩnh hoặc số qubit.
+## 3. Thứ tự thử nghiệm mới
 
-Ví dụ: giảm 890 xuống 880 qubit có lợi khi tích R × T tăng dưới khoảng 2,29%. Đây là điều kiện đánh đổi, chưa phải khả năng giảm qubit đã được chứng minh.
+| Thứ tự | Nhánh | Giả thuyết | Điều kiện chuyển tiếp |
+|---|---|---|---|
+| 1 | P3A — giảm chiều C | Chi phí tài nguyên giảm đủ bù phần tăng lambda_eff sau refit | Có khả năng tiết kiệm và candidate đạt sai số |
+| 2 | P3B — góc và loader cùng tối ưu | Bảng góc khác có thể vừa đạt sai số vừa rẻ hơn khi biên dịch | Đánh giá được cost loader thực tế |
+| 3 | P3C — đổi lịch tính invsqrt | Tính lại một số trung gian có thể giảm Q với mức tăng cổng chấp nhận được | Có lịch hợp lệ và tích cost giảm |
+| Theo bằng chứng mới | DQI | Tối ưu khối decoder hoặc vòng đời ancilla ngoài các mẫu đã thử | Có khối đích và mức tiết kiệm định lượng |
 
-Kiểm tra nhanh các phản ví dụ DQI đã biết nếu có đầu vào tái hiện; sau đó dùng verifier chuẩn để đánh giá candidate.
+Không chạy tất cả nhánh một cách máy móc. Mỗi lượt chỉ mở một nhánh; chọn candidate tốt nhất đã kiểm chứng trước khi ghép các cải tiến.
 
-### P1-B — Tối ưu ANGLE loader chemistry
+## 4. P3A — giảm chiều factorization chemistry
 
-Cơ sở: tổng hiện tại là 4025 Toffoli/pass và 14712 Toffoli cho toàn block encoding.
+### 4.1. Sàng lọc tài nguyên trước khi tối ưu
 
-Các sửa đổi:
+Đọc kích thước từ NPZ thực tế. Giữ R, B, bảng góc và cây Givens trong thí nghiệm đầu; xem xét C = 43 và C = 42 so với C = 44.
 
-1. Tái sử dụng chẩn đoán và bộ đọc mạch đang có để xem chi phí từng loader.
-2. Tìm biểu thức AND/XOR dùng chung và tối ưu cả khâu tạo, sử dụng và dọn ancilla.
-3. Thử resynthesis cục bộ của phần giải mã coded words; trước mắt giữ nguyên bảng angle words và cây Givens.
-4. Kiểm tra cả chiều forward/reverse, phase, selection và trạng thái scratch theo đúng giao diện loader.
-5. Tính lại cost toàn chemistry trước khi chọn candidate.
+Dùng hàm resource chính thức để lập bảng cho từng cấu hình:
 
-Nếu giảm 100 Toffoli ở mỗi pass và cả hai lượt đều được giảm, tổng T giảm 200. Không lấy tiết kiệm của một đoạn nhân lên khi chưa đo toàn mạch.
+- Chi phí ANGLE forward/reverse.
+- Chi phí Inner/Outer preparation và các phần còn lại.
+- Q toàn task, bao gồm phần đang quyết định giá trị Q.
+- T toàn task và tích tài nguyên T × Q.
 
-Giảm chiều rộng một loader có thể không giảm Q = 427 của toàn hệ thống. Dùng resource breakdown hiện tại để xác định phần nào đang quyết định đỉnh sử dụng qubit.
+Các shape thử ở bước này chỉ là phép tính tài nguyên, không phải factorization hợp lệ. Nếu resource phụ thuộc hệ số hay cách compile, ghi rõ giả định và tính lại sau khi có candidate.
 
-### P2-A — Refit chemistry có giới hạn ngân sách
+Với cấu hình mới có T_new và Q_new, mức lambda_eff hòa vốn là:
 
-Cơ sở: refit được audit báo cáo đã giảm cost từ 294800829.22 xuống 294762632.08, tương đương khoảng 0,01296%; mức tăng GM có điều kiện khoảng 0,00121.
+```text
+lambda_break_even = baseline_cost / (T_new * Q_new)
+lambda_for_1pct   = 0.99 * baseline_cost / (T_new * Q_new)
+```
 
-Các sửa đổi:
+Nếu giữ nguyên lambda_eff mà cost không giảm, nhánh đó không còn lý do ưu tiên theo giả thuyết “giảm tài nguyên”. Đây không phải chứng minh cấu hình đó không thể có lambda_eff tốt hơn. Ghi lại và chỉ tiếp tục khi có bằng chứng độc lập cho lợi ích đó.
 
-1. Chỉnh đường dẫn và imports của `refit_dfthc_v2.py` để dùng runtime, dữ liệu chính thức và factorization hiện tại trong notebook.
-2. Thêm lời gọi optimizer; bắt đầu với W/H2_I, giữ angle words, tree và loader.
-3. Cập nhật phần tính GM dự phóng: bỏ cost invsqrt/DQI lịch sử và mặc định T = 14722; dùng số liệu của portfolio đang xét.
-4. Thử vài cấu hình Stage A/B, số biến zero được mở lại và warm-start.
-5. Thử active-set linh hoạt thay cho việc luôn ép cả hai sai số sát trần và E_gap sát sàn; coi đây là giả thuyết cần so sánh.
-6. Lưu NPZ rồi đọc lại và kiểm chứng bằng toán học/verifier chính thức trước khi dùng.
+Nếu C43 không thay đổi resource do ngưỡng rời rạc nhưng C42 có thay đổi, vẫn thử pilot C42. Không bắt buộc mọi cấu hình trung gian đều phải thắng.
 
-Ngân sách khởi đầu đề xuất: tối đa khoảng 30 phút cho nhánh refit, có checkpoint. Nếu chỉ cải thiện rất nhỏ trong khi P1 còn ứng viên, ưu tiên quay lại tối ưu cấu trúc.
+### 4.2. Sinh điểm khởi đầu có ý nghĩa
 
-Không giảm margin hoặc tăng iterations một cách máy móc. Theo dõi biên sai số, E_gap, Lambda và độ ổn định số học.
+Không chỉ xóa cột nhỏ nhất của W. Khởi đầu bằng tối đa ba cách:
 
-### P2-B — Invsqrt: giảm qubit hoặc chi phí cổng
+1. Loại thành phần theo tác động dự kiến lên tensor tái dựng, tính cả offset liên quan.
+2. Tìm thành phần gần phụ thuộc và nén trên các ma trận thành phần đã tái dựng; dùng phân tích hạng làm khởi tạo, không coi sai số SVD là sai số cuối của verifier.
+3. Một khởi tạo khác từ phép gộp/phân phối lại hệ số hoặc nhiễu có seed xác định quanh phương án tốt nhất.
 
-1. Phân tích liveness và các qubit tạm trong mạch 44Q đang dùng.
-2. Thử rescheduling/recompute để hướng tới 43Q nếu cấu trúc cho phép.
-3. Đo cả qubit và Toffoli-equivalent; giữ candidate chỉ khi tích này giảm.
-4. Khi thay góc hoặc mức chính xác, kiểm tra sai số trên miền đầu vào và phase/cleanup.
-5. Chạy verifier đầy đủ cho candidate cuối.
+Nếu đổi cơ sở trong chiều C, biến đổi đồng bộ hệ số và offset. Kiểm tra tensor và các đại lượng bất biến trước bước cắt chiều; sau khi cắt, đo lại toàn bộ sai số. Việc đổi cơ sở không bảo đảm lambda_eff giảm.
 
-Mốc 43Q là mục tiêu thử nghiệm, chưa phải kết quả hay cam kết.
+Giữ `angle_words` và `tree_edges` trong nhánh đầu chỉ khi representation và giao diện vẫn hợp lệ. Đặc biệt, phần một electron phải còn biểu diễn được với các vector đang cố định. Không giữ hash loader bằng mọi giá nếu thay đổi đòi hỏi góc mới; trường hợp đó chuyển sang P3B.
 
-### P3 — Chemistry: thay đổi cấu trúc để tìm mức tăng lớn hơn
+### 4.3. Refit theo hai giai đoạn
 
-Chỉ mở nhánh này sau khi đã có số liệu về dư địa P1–P2:
+- **Khôi phục tính khả thi:** ưu tiên sai số một electron, hai electron, miền E_gap và các điều kiện runtime.
+- **Giảm cost:** chỉ sau khi đạt tính khả thi mới tối ưu lambda_eff, đánh giá cùng T × Q của cấu hình mới.
 
-- Thử giảm chiều factorization, ví dụ C = 44 xuống 43, rồi refit.
-- Thử thay nhóm thành phần hoặc cách biểu diễn bảng angle.
-- Nếu đổi angle words hoặc cây Givens, tái biên dịch các loader tương ứng.
-- Đánh giá toàn bộ tích lambda_eff × T × Q, bao gồm chi phí state preparation.
-- Giữ đúng điều kiện sai số và giới hạn mạch của verifier.
+Tái sử dụng các phép co tensor và optimizer P2A khi phù hợp, nhưng bỏ giả định cứng C = 44. Kiểm tra đạo hàm ở kích thước mới bằng vài hướng sai phân hữu hạn; kiểm tra phép chiếu, shape, offset và công thức cost. Không viết lại toàn bộ optimizer nếu không cần.
 
-Không suy luận rằng C giảm một đơn vị chắc chắn giúp điểm: lambda_eff và chi phí các phần khác có thể tăng.
+Điều kiện sai số, E_gap và miền hợp lệ được đọc từ runtime hiện tại. Giới hạn nội bộ phục vụ optimizer phải được phân biệt với yêu cầu chính thức. Không tùy tiện nới điều kiện verifier để đạt candidate.
 
-## 4. Cách tích hợp vào notebook hiện có
+Lưu best feasible riêng với best infeasible. Không để một bước lambda_eff thấp nhưng sai số vượt ngưỡng ghi đè checkpoint hợp lệ.
 
-Luồng notebook cải tiến:
+### 4.4. Ngân sách pilot và điều kiện dừng
 
-1. **Khôi phục nguồn baseline:** dùng các cell đang hoạt động và các hash nguồn đã có.
-2. **Sinh candidate:** thêm cell tối ưu theo nhánh đang thử, có cấu hình bật/tắt.
-3. **Kiểm tra và chọn:** lưu candidate riêng; lỗi kiểm chứng hoặc không cải thiện thì dùng thành phần baseline.
-4. **Tính điểm:** đọc kết quả verifier của các thành phần thực sự được chọn.
-5. **Đóng gói:** dùng cell tạo ZIP hiện có, cập nhật manifest theo thành phần đã chọn.
+Ngân sách **tìm kiếm ban đầu tối đa 60 phút**, không bao gồm thời gian setup và verifier cuối:
 
-Các hash baseline tiếp tục xác nhận đúng nguồn đầu vào. Candidate có hash mới, nên cần cập nhật kiểm tra hash ở verifier/đóng gói để đối chiếu manifest candidate thay vì buộc candidate phải bằng baseline.
+| Phần | Trần ngân sách | Kết quả cần có |
+|---|---:|---|
+| Resource và khởi tạo | 10 phút | Cấu hình đáng thử, ngưỡng hòa vốn, điểm khởi đầu |
+| Thử khả thi | 40 phút tổng | Tối đa 4 pilot, mỗi pilot tối đa 10 phút |
+| Tinh chỉnh | 10 phút | Chỉ dành cho best feasible có cost hứa hẹn |
 
-Bổ sung một bảng kết quả ngắn ngay trong notebook: tên thí nghiệm, task, hash, Q, T/Toffoli-equivalent, lỗi, cost, GM và thời gian. Chỉ cần mức ghi nhận này; không tách thành một dự án xây framework.
+Ưu tiên ba pilot C43 khác khởi tạo và một pilot C42 nếu resource cho thấy có ích. Phân bổ lại khi một cấu hình không có lợi ích tài nguyên; không vượt tổng deadline.
 
-Giữ nguyên attribution, LICENSE và NOTICE của các nguồn được kế thừa.
+Đây là giới hạn ngân sách thiết kế, không phải cam kết chạy xong trong 60 phút. Ghi riêng thời gian setup, search, verifier và đóng gói; mọi subprocess dài phải có timeout để trần ngân sách có hiệu lực.
 
-## 5. Kiểm chứng theo thay đổi, không tái dựng baseline
+Dừng một pilot khi:
 
-- Bắt đầu cải thiện ngay từ kết quả 28.09486 đã xác nhận.
-- Dùng kiểm tra nhanh để loại candidate hỏng; chạy verifier đầy đủ cho candidate có triển vọng.
-- Giữ cấu hình chính thức khi báo điểm cuối: invsqrt 200540928 shots, DQI 102400 shots; chemistry 78080 verified shots theo notebook đang dùng.
-- Với thành phần không đổi, có thể dùng kết quả đã có để dự phóng GM và ghi rõ kết quả nào được tái sử dụng. Bản notebook cuối vẫn chạy các cell verifier sẵn có trên portfolio được chọn trước khi đóng gói.
-- Chỉ mở rộng kiểm tra nhiều salt khi đánh giá candidate DQI có triển vọng, không coi đó là milestone P0 bắt buộc.
-- Dùng các salt được chọn trước và một tập xác nhận riêng; không chọn candidate chỉ vì gặp salt thuận lợi.
-- Nếu cần so sánh từng đầu vào chính xác giữa hai mạch, dùng bộ test có đầu vào cố định: đổi hash mạch có thể đổi mẫu ngay cả khi cùng salt.
+- Hết deadline hoặc xuất hiện NaN/Inf, mất tính khả thi nghiêm trọng không phục hồi.
+- 20 lần đề xuất liên tiếp không chấp nhận bước nào và không cải thiện vi phạm ràng buộc tốt nhất; chỉ cho tối đa một lần đổi trust/reset trong pilot.
+- Candidate khả thi nhưng không có cải thiện cost có ý nghĩa so với độ phân giải số học qua các checkpoint; không lặp RECOVERY đến hết ngân sách chỉ để hoàn thành số vòng.
+- Không có xu hướng giảm vi phạm hoặc cost: lưu báo cáo và chuyển sang khởi tạo kế tiếp.
 
-Notebook đã ghi cost DQI ở salt thứ hai là 348971057306.39703 với 1 value error, trong khi salt rỗng có 0 value error. Giữ nguyên hai task còn lại thì GM tương ứng khoảng 28.05199. Vì thế cải thiện nhỏ cần được xác nhận đủ để phân biệt với dao động.
+Các ngưỡng dừng là heuristic quản lý ngân sách, không phải chứng minh tối ưu. Ghi rõ lý do dừng.
 
-Các lần chạy đối chứng bổ sung chỉ thực hiện khi cần giải quyết nghi vấn cụ thể hoặc đánh giá candidate, không yêu cầu người dùng tái chứng minh baseline đã chạy thành công.
+Chỉ mở đợt tìm kiếm dài hơn nếu pilot cho candidate khả thi giảm khoảng **0.1% cost task trở lên**, hoặc có tiến triển rõ ràng chưa đủ thời gian hội tụ. Không tự kéo dài lần chạy đang diễn ra; ghi đề xuất ngân sách tiếp theo trong báo cáo.
 
-## 6. Mốc định lượng và tiêu chí hoàn thành
+## 5. P3B — tối ưu góc và loader cùng nhau
 
-Bảng dưới dùng local GM 28.094875356507906 để tính độ nhạy. Đây là kịch bản có điều kiện, không phải kết quả thực nghiệm.
+Mở nhánh khi P3A hết ngân sách mà không có kết quả đáng kể, hoặc bị giới hạn bởi các vector/góc đang cố định.
 
-| Kịch bản, các yếu tố khác giữ nguyên | GM xấp xỉ |
-|---|---:|
-| Giảm 1% cost của một task | 28.18915 |
-| Giảm 5% cost của một task | 28.57936 |
-| Giảm 10% cost của một task | 29.09910 |
-| Invsqrt 44 → 43Q, chi phí cổng không tăng | 28.31100 |
-| DQI 890 → 880Q, R và T không đổi | 28.30731 |
-| Chemistry giảm 100 Toffoli/pass ở cả hai lượt, lambda_eff và Q không đổi | 28.22335 |
+Thứ tự thử để dễ xác định nguyên nhân:
 
-Để đạt 29 cần giảm khoảng 9,07% cost một task, hoặc giảm đều khoảng 3,12% cả ba task. Để đạt 30 cần khoảng 17,87% hoặc 6,35% tương ứng.
+1. Giữ tree và kích thước factorization; thử sửa một số angle words được chọn theo độ nhạy và khả năng đơn giản hóa loader.
+2. Refit hệ số sau mỗi thay đổi góc; kiểm tra sai số trên chính góc đã lượng tử hóa và lưu xuống NPZ.
+3. Biên dịch lại loader bị ảnh hưởng, tính cả producer, consumer, cleanup và hai lượt forward/reverse.
+4. Khi đã có kết quả, mới mở cách chia batch, thứ tự/tree Givens hoặc kích thước khác. Không thay tất cả cùng lúc.
 
-Một phiên bản cải tiến hoàn thành khi:
+Không xếp hạng bằng tensor error hoặc số góc khác nhau đơn thuần. Phải đo **lambda_eff × T × Q** theo runtime. Hàm phạt độ phức tạp chỉ giúp chọn ứng viên sơ bộ, không thay cost mạch thực.
 
-- Notebook chạy từ đầu đến cuối với các input đã khai báo.
-- Candidate mới vượt kiểm chứng thích hợp, cost cải thiện so với số liệu đối chiếu, và có ghi nhận biến động nếu liên quan.
-- Tắt cell tối ưu hoặc candidate thất bại vẫn chọn được thành phần baseline đúng hash.
-- ZIP chứa đúng những artifact đã kiểm chứng; bảng điểm khớp portfolio đó.
-- Phân biệt rõ điểm dự phóng local và điểm thực tế sau khi người dùng nộp Kaggle.
+Pilot tối đa 60 phút tìm kiếm; không quá 8 sửa đổi bảng góc nhỏ trong vòng đầu. Bắt buộc có compiler tạo loader mới và kiểm tra giao diện trước khi dành thời gian refit dài. Nếu sau 8 sửa đổi không có candidate khả thi giảm cost, dừng họ phép biến đổi đó và ghi chẩn đoán.
 
-## 7. Phạm vi cập nhật lần này
+Nếu thay góc làm loader đắt hơn, candidate vẫn phải bị loại dù lambda_eff tốt hơn, trừ khi tích cost toàn task thực sự giảm.
 
-Lần cập nhật này chốt và lưu kế hoạch sửa notebook. Chưa chạy thí nghiệm tối ưu, sửa notebook, upload notebook gốc hoặc nộp Kaggle.
+## 6. Các hướng dự phòng
 
-Tài nguyên: [cuộc thi và metric](https://www.kaggle.com/competitions/google-verifiable-quantum-circuit-compilation), notebook đính kèm và các script/receipt nhúng trong bản đã review.
+### P3C — invsqrt với lịch tính mới
+
+P2B chưa triển khai tìm kiếm đầy đủ các lịch tính lại. Bước mới phải:
+
+- Xác định trung gian gây đỉnh 44Q và các dependency thực, thay vì chỉ đổi tên hoặc nén affine.
+- Thử xóa sớm rồi tính lại một số trung gian, theo dõi cả pha và measurement record.
+- Đánh giá Q × chi phí cổng hiệu dụng, gồm synthesis của fine rotations.
+- Với 44 → 43Q, chi phí cổng hiệu dụng chỉ được tăng dưới 44/43 - 1, tức khoảng **2.326%**, để còn lợi ích khi mọi yếu tố khác giữ nguyên.
+- Screen toàn miền x như P2B rồi chạy verifier chính thức cho ứng viên cuối; không coi hai luồng measurement là chứng minh tổng quát.
+
+Đổi cách chia miền hoặc cấu trúc xấp xỉ là một nhánh sâu hơn, cần generator mới; không gộp vào một bản vá nhỏ và không hứa trước thời gian.
+
+### DQI — mở lại khi có khối đích cụ thể
+
+Không tiếp tục quét lại HW-27/cmerge đã thất bại. Chỉ mở khi xác định được cơ hội mới trong số học trường hữu hạn, chia sẻ phép tính hoặc vòng đời ancilla.
+
+Tiêu chí là R(epsilon_plus) × Q² × T. Có ít cổng hơn nhưng tỷ lệ lỗi cao hơn chưa chắc tốt hơn. Giữ ngân hàng phản ví dụ nếu có dữ liệu tái hiện; kiểm tra các seed cố định trước, tập xác nhận riêng sau. Không chọn salt thuận lợi để báo tăng điểm.
+
+## 7. Kiểm chứng và đầu ra notebook
+
+### Cổng chọn candidate
+
+1. **Khôi phục đúng nguồn:** đối chiếu manifest đã có. Không chạy lại baseline đầy đủ như điều kiện bắt đầu tìm kiếm.
+2. **Kiểm tra nhanh:** shape, hữu hạn, sai số, phase/cleanup khi liên quan; loại candidate hỏng.
+3. **Đọc lại artifact:** mọi số liệu quyết định phải được tính trên file đã ghi và đọc lại.
+4. **Đánh giá tài nguyên thực:** tính đúng các lượt loader và các thành phần heuristic; so với baseline cùng runtime.
+5. **Verifier chính thức:** candidate có triển vọng phải được chạy verifier không sửa đổi với cấu hình đầy đủ. Không đổi ngưỡng, số shots hoặc seed để tạo kết quả tốt hơn.
+6. **Ghép portfolio:** dùng receipt của đúng artifact; chạy luồng kiểm chứng cuối hiện có trước khi công bố portfolio mới.
+
+Cấu hình đã dùng: invsqrt 200540928 shots, DQI 102400 shots, chemistry 78080 verified shots. Đây là cấu hình notebook hiện tại; nếu đổi giao diện/batching, phải đọc cấu hình kiểm chứng chính thức tương ứng, không ép con số cũ lên cấu trúc mới.
+
+Các task không đổi có thể dùng receipt đã có để screen GM, với nhãn `reused_baseline_receipt`. Nếu runtime/input/hash không khớp, receipt cũ không còn đủ.
+
+DQI baseline đã có một lượt salt khác cost 348971057306.39703 với 1 value error, tương ứng GM khoảng 28.05199 khi giữ hai task còn lại. Không diễn giải dao động đó thành cải thiện/hồi quy của chemistry. So sánh chemistry bằng cost của chính chemistry; nếu sửa DQI phải xem độ ổn định của DQI. Cùng salt chưa chắc cùng mẫu khi seed phụ thuộc hash mạch.
+
+### Luôn có đầu ra rõ ràng, tên nộp bài cố định
+
+Notebook triển khai theo plan mới phải kết thúc bình thường với **`/kaggle/working/submission.zip`**, gồm candidate được chấp nhận hoặc baseline dự phòng đúng hash.
+
+- Không thêm P3, timestamp hay run_id vào tên ZIP nộp bài.
+- Lưu best candidate riêng; chỉ tạo ZIP cuối từ portfolio đã chọn.
+- Không xóa nguồn baseline dự phòng khi bắt đầu thí nghiệm. ZIP từ session trước không phải nguồn tin cậy.
+- Dùng file tạm để đóng gói, đọc lại danh sách 18 member và checksum, rồi thay `submission.zip` sau khi kiểm tra thành công.
+- Nếu không có candidate tốt hơn, tái đóng gói baseline đúng manifest; báo rõ `baseline_fallback`, không quảng bá là submission cải thiện.
+- Nếu thiếu baseline hoặc không thể xác minh đầu vào, báo lỗi cụ thể và không tạo ZIP có vẻ hợp lệ. “Luôn có ZIP” áp dụng cho lượt chạy kết thúc bình thường có baseline đã xác minh, không che lỗi môi trường.
+
+Quy tắc này là thay đổi cần triển khai ở notebook tiếp theo; cập nhật plan chưa sửa hành vi hiện tại của P2B.
+
+### Báo cáo tối thiểu
+
+Ghi `p3a_experiment.json` hoặc tên tương ứng, cùng bảng kết quả hiển thị:
+
+- run_id, cấu hình, seed, hash nguồn/candidate và runtime/input identity.
+- Trạng thái tìm kiếm riêng với trạng thái đóng gói.
+- R/B/C, error_1, error_2, Lambda, E_gap, lambda_eff và biên hợp lệ.
+- T forward/reverse/total, Q, task cost, phần trăm thay đổi.
+- GM dự phóng và GM từ receipt; task nào dùng receipt cũ.
+- Thời gian từng phần, accepted steps, số lần recovery, lý do dừng.
+- Candidate được chọn hay baseline; đường dẫn `submission.zip`.
+
+Trạng thái ví dụ: `no_resource_advantage`, `no_feasible_candidate`, `no_cost_improvement`, `verified_small_improvement`, `verified_improvement`; trạng thái đóng gói là `candidate_packaged` hoặc `baseline_fallback`.
+
+Log phải có tiến độ và thời gian còn lại ít nhất khoảng mỗi 60 giây khi search hoạt động. Khi cost đứng yên, báo stagnation và dừng theo điều kiện đã đặt.
+
+## 8. Mục tiêu định lượng và tiêu chí hoàn thành
+
+Với hai task khác giữ nguyên:
+
+```text
+GM_new = GM_baseline * (cost_baseline / cost_new) ** (1/3)
+```
+
+| Giảm cost một task | GM dự phóng từ baseline |
+|---:|---:|
+| 0.1% | 28.10425 |
+| 1% | 28.18915 |
+| 3% | 28.38158 |
+| 5% | 28.57936 |
+| 10% | 29.09910 |
+
+Đây là kịch bản có điều kiện, không phải dự báo kết quả P3. Mốc 29 cần giảm khoảng 9.07% cost một task nếu hai task khác giữ nguyên.
+
+Một nhánh hoàn thành khi:
+
+- Chạy trong ngân sách có hiệu lực và có lý do dừng rõ ràng.
+- Cung cấp kết quả âm có phạm vi cụ thể hoặc candidate được verifier xác nhận.
+- Không nhầm cải thiện ở sai số float với tăng điểm có ý nghĩa.
+- ZIP đúng tên, đúng member/hash và khớp portfolio đã chọn.
+- Người dùng đọc ngay được “candidate mới” hay “baseline dự phòng”.
+- Chỉ ghi public score mới sau khi người dùng nộp và cung cấp kết quả.
+
+## 9. Tài liệu và phạm vi cập nhật
+
+- [Competition](https://www.kaggle.com/competitions/google-verifiable-quantum-circuit-compilation).
+- [Paper mô tả benchmark](https://arxiv.org/html/2610.23832v1), đặc biệt phần III.3 về factorization, ANGLE và cost. Dùng để định hướng; runtime hiện tại là nguồn quyết định đối với kiểm chứng và tính điểm.
+- Notebook baseline, P2A, P2B và output người dùng đã chạy là bằng chứng thực nghiệm cho các số liệu ở trên.
+
+Lần cập nhật này thay kế hoạch cũ bằng kế hoạch sau P2B. Chưa triển khai notebook P3, chưa chạy thí nghiệm P3 và chưa nộp Kaggle.
