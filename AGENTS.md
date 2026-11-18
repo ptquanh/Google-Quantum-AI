@@ -5,6 +5,7 @@
 - **Bắt buộc đọc toàn bộ [EXPERIMENT_LOG.md](EXPERIMENT_LOG.md) ngay khi bắt đầu mọi lượt làm việc với repo**, kể cả khi agent mới được chuyển giao giữa cuộc trò chuyện. Đây là nguồn trạng thái về các thử nghiệm, best hiện tại và mức độ xác nhận kết quả.
 - Đọc [IMPROVEMENT_PLAN.md](IMPROVEMENT_PLAN.md) để hiểu giả thuyết và ngân sách, rồi kiểm tra notebook/report liên quan. Nếu plan cũ mâu thuẫn với nhật ký hoặc output mới, dùng bằng chứng mới và ghi rõ sự khác biệt.
 - Không tự coi output upstream, local GM, screen/projected GM hoặc tên notebook là điểm public của người dùng.
+- Lưu notebook đạt mốc public đã xác nhận của đội trong `notebooks/best/` với tên `<điểm Public LB>.ipynb`. Giữ phiên bản tạo ra submission đạt mốc đó và cập nhật link trong nhật ký.
 
 ## Trong và sau thử nghiệm
 

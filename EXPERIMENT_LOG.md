@@ -4,7 +4,7 @@ Cập nhật: **18/11/2026**. Đây là nguồn đối chiếu của repo cho k�
 
 ## Trạng thái nhanh
 
-- **Best public 28.15096** — người dùng xác nhận ngày 18/11/2026 đã chạy [notebook hybrid](notebooks/experiments/qcc-shared-products-hybrid.ipynb) và nộp lên Kaggle. Tăng **0.05610** so với baseline 28.09486. Dùng hybrid làm mốc cho các thử nghiệm tiếp theo.
+- **Best public 28.15096** — người dùng xác nhận ngày 18/11/2026 đã chạy [notebook hybrid](notebooks/best/28.15096.ipynb) và nộp lên Kaggle. Tăng **0.05610** so với baseline 28.09486. Dùng hybrid làm mốc cho các thử nghiệm tiếp theo.
 - **Local GM của baseline với salt rỗng: 28.094875356507906**. Khác với điểm public đã quan sát.
 - P1A, P1B, P2A, P2B và P3A **chưa có bằng chứng tăng điểm public**. P2A có cải thiện local cực nhỏ, không thay đổi điểm hiển thị 28.09486.
 - Mục tiêu tiếp theo **28.30**. Người dùng quan sát 28.15096 ở khoảng top 600 và 28.30 ở khoảng top 50 ngày 18/11. Thứ hạng thay đổi theo leaderboard.
@@ -12,7 +12,7 @@ Cập nhật: **18/11/2026**. Đây là nguồn đối chiếu của repo cho k�
 
 ## Baseline đã xác nhận
 
-Nguồn: notebook `notebooks/best/qcc-gap-3-residue-repair-and-c43-native-compiler(1).ipynb`, kế thừa portfolio của [boristown](https://www.kaggle.com/code/boristown/qcc-gap-3-residue-repair-and-c43-native-compiler). User đã nộp và báo **28.09486**.
+Nguồn: notebook `notebooks/best/28.09486.ipynb`, kế thừa portfolio của [boristown](https://www.kaggle.com/code/boristown/qcc-gap-3-residue-repair-and-c43-native-compiler). User đã nộp và báo **28.09486**.
 
 | Task | Cost local, salt rỗng | Thông tin tài nguyên | SHA256 thành phần |
 |---|---:|---|---|
@@ -31,7 +31,7 @@ Notebook baseline chứa manifest đủ **18 member**, đối chiếu hash input
 | **P2A — refit W/H2_I** | [Notebook](notebooks/experiments/qcc-p2a-chemistry-refit.ipynb); output đã chạy, `run_id=b1271229a4` | Verifier chemistry PASS hai salt, cost **294762631.41066974** so với **294762632.0817748**. Local GM **28.09487537782971**, tăng **2.132180298985986e-8**. User nộp, public vẫn **28.09486**. | Cải thiện số học cực nhỏ, chưa có tăng điểm có ý nghĩa; tránh refit dài trên cấu trúc/khởi tạo tương tự. |
 | **P2B — invsqrt** | [Notebook](notebooks/experiments/qcc-p2b-invsqrt-optimization.ipynb); output `run_id=cd26c22bfc` | `no_screened_improvement`. Reuse affine không xuống 43Q; merge Toffoli = 0; refit góc không giảm cost; bỏ góc nhỏ nhất không khả thi trong miền đã thử. Thêm góc làm cost screen tăng **75006.42554 → 75121.00655**. Không có candidate qua verifier chính thức; user báo không thấy submission trong output. | Thử thay lịch tính/biểu diễn khi có giả thuyết mới; screen hai luồng measurement không thay verifier. |
 | **P3A — giảm chiều chemistry C44 → C43/C42** | [Notebook](notebooks/experiments/qcc-p3a-chemistry-compression.ipynb) | User báo **điểm vẫn y như cũ**; chưa có `p3a_experiment.json` hoặc receipts cụ thể trong tài liệu hiện có. Notebook có `baseline_fallback` khi không nhận candidate. **Không suy đoán pilot nào đã chạy hoặc lý do không tăng điểm.** | Cần output/report để phân tích trước khi thử P3B. |
-| **Shared products hybrid** | [Notebook](notebooks/experiments/qcc-shared-products-hybrid.ipynb) · [nguồn Atakan, run 370565476](https://www.kaggle.com/code/atakanaldemir/qcc-shared-products-and-controlled-refits?scriptVersionId=370565476) | Lượt đầu lỗi `FileNotFoundError` ở `science17_package.json`. Repo sửa ở `4b39a8a`. Ngày 18/11 người dùng xác nhận đã chạy hybrid, nộp và đạt **28.15096 public**. | Lưu hybrid làm đối chứng; dùng manifest và receipts của đúng lượt nộp khi so từng task. |
+| **Shared products hybrid** | [Notebook](notebooks/best/28.15096.ipynb) · [nguồn Atakan, run 370565476](https://www.kaggle.com/code/atakanaldemir/qcc-shared-products-and-controlled-refits?scriptVersionId=370565476) | Lượt đầu lỗi `FileNotFoundError` ở `science17_package.json`. Repo sửa ở `4b39a8a`. Ngày 18/11 người dùng xác nhận đã chạy hybrid, nộp và đạt **28.15096 public**. | Lưu hybrid làm đối chứng; dùng manifest và receipts của đúng lượt nộp khi so từng task. |
 
 **Lưu ý P2A:** output sàng lọc từng có `screened_cost≈214119646` và `projected_gm≈31.25353` do tính thiếu lượt ANGLE. Đây **không phải** cost/GM đã xác minh. Mỗi pass chemistry dùng **4025 Toffoli**, forward + reverse **8050**, toàn block encoding **14712**. Dùng cost chính thức **294762631.41066974** trong bảng trên.
 
@@ -71,7 +71,7 @@ Người dùng báo lượt Kaggle trên bản `5fbe12a` đã qua phần nạp n
 
 ## Nguồn để truy vết
 
-- [Notebook best đã chạy](notebooks/best/qcc-gap-3-residue-repair-and-c43-native-compiler%281%29.ipynb) và output verifier của nó.
+- [Notebook best đã chạy](notebooks/best/28.09486.ipynb) và output verifier của nó.
 - [Kế hoạch cải thiện](IMPROVEMENT_PLAN.md), đặc biệt các bài học P1–P2 và tiêu chí kiểm chứng P3.
 - Notebook tương ứng trong `notebooks/experiments/`, hai report `dqi_experiment.json`, `chemistry_experiment.json` và output P2A/P2B do người dùng gửi; report JSON chưa được commit vào repo.
 - [Atakan shared products, run 370565476](https://www.kaggle.com/code/atakanaldemir/qcc-shared-products-and-controlled-refits?scriptVersionId=370565476): kết quả của nguồn tham khảo, không phải kết quả nộp của repo.

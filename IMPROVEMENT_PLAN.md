@@ -60,7 +60,7 @@ Các mục P3B/P3C bên dưới là giả thuyết và ngân sách thử nghiệ
 
 Nguồn gốc: [boristown — QCC: Gap-3 Residue Repair and C43 Native Compiler](https://www.kaggle.com/code/boristown/qcc-gap-3-residue-repair-and-c43-native-compiler). Dùng bản notebook đã được người dùng chạy, không tự chuyển sang phiên bản upstream mới.
 
-- Bản gốc: [notebooks/best/qcc-gap-3-residue-repair-and-c43-native-compiler(1).ipynb](notebooks/best/qcc-gap-3-residue-repair-and-c43-native-compiler%281%29.ipynb).
+- Notebook baseline đã nộp: [notebooks/best/28.09486.ipynb](notebooks/best/28.09486.ipynb).
 - Public score: **28.09486**.
 - Local GM đối chiếu: **28.094875356507906**.
 
