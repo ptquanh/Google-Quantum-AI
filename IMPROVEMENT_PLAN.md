@@ -1,8 +1,8 @@
 # Kế hoạch cải thiện điểm từ baseline 28.09486
 
-Cập nhật: 17/11/2026. P1A–P2B đã thử nhưng chưa tăng điểm public. Bước tiếp theo: **P3A — thay chiều factorization chemistry**, có bước sàng lọc tài nguyên trước khi refit dài.
+Bản kế hoạch lập ngày 17/11/2026 sau P2B. **P3A đã được triển khai sau khi lập kế hoạch, nhưng người dùng báo điểm public vẫn không đổi.** Trạng thái mới nhất, best đã xác nhận và bằng chứng của từng nhánh nằm ở [EXPERIMENT_LOG.md](EXPERIMENT_LOG.md); đọc tài liệu đó trước khi áp dụng các bước dự kiến ở đây.
 
-Tài liệu này cập nhật kế hoạch, không xác nhận đã triển khai P3 hay đã có candidate tăng điểm.
+Các mục P3B/P3C bên dưới là giả thuyết và ngân sách thử nghiệm, chưa phải kết quả đã xác minh.
 
 ## 1. Mục tiêu và nguyên tắc
 
@@ -264,4 +264,4 @@ Một nhánh hoàn thành khi:
 - [Paper mô tả benchmark](https://arxiv.org/html/2610.23832v1), đặc biệt phần III.3 về factorization, ANGLE và cost. Dùng để định hướng; runtime hiện tại là nguồn quyết định đối với kiểm chứng và tính điểm.
 - Notebook baseline, P2A, P2B và output người dùng đã chạy là bằng chứng thực nghiệm cho các số liệu ở trên.
 
-Lần cập nhật này thay kế hoạch cũ bằng kế hoạch sau P2B. Chưa triển khai notebook P3, chưa chạy thí nghiệm P3 và chưa nộp Kaggle.
+Tài liệu này ghi kế hoạch sau P2B. P3A đã có notebook và người dùng báo điểm không đổi; xem [nhật ký](EXPERIMENT_LOG.md) để biết trạng thái thực tế. Các nhánh P3B/P3C chưa có kết quả trong tài liệu hiện có.
