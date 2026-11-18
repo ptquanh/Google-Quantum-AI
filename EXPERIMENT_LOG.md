@@ -51,6 +51,12 @@ Bản sửa input trên `main` ở commit `4b39a8a9af7adbdd5dc3ecb6c1f553de6b513
 
 Kiểm tra tại workspace: invsqrt 178411 byte, giải mã và mã hóa lại khớp SHA, 44Q/20526 lệnh. Scan trạng thái chắc chắn bằng 0 cho 448 đoạn đỉnh bảo thủ. Số liệu, quy tắc đếm, hash nguồn/receipt và các ngưỡng 43Q nằm trong [kế hoạch hiện hành](IMPROVEMENT_PLAN.md). Trạng thái là đã kiểm artifact và phân tích tĩnh; bước tiếp theo là verifier trên portfolio chỉ thay invsqrt.
 
+## Frontier invsqrt và chemistry pilot — 18/11/2026
+
+Notebook [qcc-frontier-invsqrt-chemistry.ipynb](notebooks/experiments/qcc-frontier-invsqrt-chemistry.ipynb) xác minh hybrid 18 member, thử invsqrt Maoxin123 `d0227f3c548ae7f1a409159a143cf4a401de56a2414a5230a3efc4b38e0a8160` từ Asterios v23 (371053062), rồi thử lập lịch và hai loader chemistry. Nạp ZIP hybrid khớp manifest nếu có, hoặc dựng từ Atakan v1 và Grant v4. Dùng verifier gốc, full shots và các salt đã ghi trong hybrid. Notebook tạo `/kaggle/working/submission.zip` và `frontier_experiment.json`.
+
+Pilot cục bộ trên invsqrt thật dời 13 phép ghi và cấp phát lại ancilla. Kết quả vẫn 44Q, không giảm CCX. Replay giữ cùng phase mask, rotation mask, thanh ghi đầu vào và cleanup trên toàn miền 3133452 đầu vào với hai luồng HMR cố định. Với hai loader nhiều CCX nhất từ science17 (angle 0: 292, angle 1: 287), phép gom cặp tích không tìm được rewrite. Luồng chọn artifact và kiểm ZIP 18 member đã qua smoke test bằng verifier giả lập. Dự phóng 28.20027 dùng cost upstream. Chưa có run_id Kaggle, full receipt, ZIP Kaggle hoặc điểm public cho notebook này. Best public hiện tại 28.15096.
+
 ## Quy tắc ghi tiếp nhật ký
 
 1. Trước khi thay code/đề xuất nhánh mới, đọc file này, notebook best, report mới nhất và [plan](IMPROVEMENT_PLAN.md). Nếu plan mâu thuẫn với bằng chứng mới, cập nhật plan hoặc nêu rõ chỗ đã lỗi thời.
