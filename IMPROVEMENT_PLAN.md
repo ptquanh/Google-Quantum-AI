@@ -1,4 +1,14 @@
-# Kế hoạch cải thiện điểm từ baseline 28.09486
+# Kế hoạch cải thiện điểm — mục tiêu 28.30
+
+## Mốc hiện hành ngày 18/11/2026
+
+Người dùng đã chạy notebook hybrid và nộp được **28.15096 public**. Các số liệu P1–P3A bên dưới dùng mốc lịch sử 28.09486. Bằng chứng chi tiết nằm trong [nhật ký](EXPERIMENT_LOG.md).
+
+Từ 28.15096 lên 28.30, tích ba cost phải còn tối đa `(28.15096 / 28.30)^3 = 0.98428377` lần hiện tại. Nếu chỉ đổi invsqrt, cần giảm cost khoảng 1.572%. Với cost invsqrt tham chiếu upstream 74797.36536, mục tiêu sàng lọc là khoảng 73621.83. Hiệu chỉnh ngưỡng theo receipt của lượt nộp khi có.
+
+Ưu tiên thử đổi lịch tính trên invsqrt hybrid 44Q của Maoxin123. Xác định các giá trị còn sống tại đỉnh qubit, thử giải phóng một ancilla rồi tính lại trước lần dùng tiếp theo. Nếu đạt 43Q, mức tăng chi phí cổng hiệu dụng tối đa để đủ 28.30 là khoảng 0.7174%, tương đương khoảng 12.20 đơn vị mỗi shot theo cost tham chiếu. Screen toàn miền và chạy verifier chính thức cho candidate. Nếu vẫn cải thiện nhưng chưa đủ mục tiêu, giữ phần tiết kiệm và ghép với một task khác đã kiểm chứng. Chưa có kết quả chạy nhánh này.
+
+## Kế hoạch lịch sử từ baseline 28.09486
 
 Bản kế hoạch lập ngày 17/11/2026 sau P2B. **P3A đã được triển khai sau khi lập kế hoạch, nhưng người dùng báo điểm public vẫn không đổi.** Trạng thái mới nhất, best đã xác nhận và bằng chứng của từng nhánh nằm ở [EXPERIMENT_LOG.md](EXPERIMENT_LOG.md); đọc tài liệu đó trước khi áp dụng các bước dự kiến ở đây.
 

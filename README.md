@@ -122,9 +122,9 @@ Các giải bổ sung vẫn chịu yêu cầu của cuộc thi về giấy phép
 
 [Nhật ký thử nghiệm và best hiện tại](EXPERIMENT_LOG.md) là nguồn đối chiếu bắt buộc trước khi phát triển hoặc nộp bản mới.
 
-- **Best public đã xác nhận: 28.09486**, từ notebook baseline trong `notebooks/best/`.
-- Các nhánh P1A, P1B, P2A, P2B và P3A chưa có bằng chứng tăng điểm public. Điểm 28.15096 của notebook shared products là **kết quả upstream tham khảo**, chưa phải điểm nộp của chúng ta.
-- Bản hybrid đã sửa lỗi nạp input và đang chờ chạy lại trên Kaggle. Xem [kế hoạch cải thiện](IMPROVEMENT_PLAN.md) như tài liệu giả thuyết; trạng thái thực tế và kết quả mới nhất nằm trong nhật ký.
+- **Best public 28.15096**, từ [notebook hybrid](notebooks/experiments/qcc-shared-products-hybrid.ipynb) do người dùng chạy và nộp ngày 18/11/2026.
+- Baseline trước đó đạt 28.09486. Các nhánh P1A, P1B, P2A, P2B và P3A chưa có bằng chứng tăng điểm public.
+- Mục tiêu tiếp theo **28.30**. Xem [kế hoạch](IMPROVEMENT_PLAN.md) để đối chiếu ngưỡng cost cho thử nghiệm 43 qubit.
 
 ## Tài nguyên chính thức
 

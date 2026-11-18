@@ -4,10 +4,10 @@ Cập nhật: **18/11/2026**. Đây là nguồn đối chiếu của repo cho k�
 
 ## Trạng thái nhanh
 
-- **Best public đã xác nhận của chúng ta: 28.09486**, từ [notebook baseline đã chạy](notebooks/best/qcc-gap-3-residue-repair-and-c43-native-compiler%281%29.ipynb). Đây là bản an toàn để so sánh và fallback.
+- **Best public 28.15096** — người dùng xác nhận ngày 18/11/2026 đã chạy [notebook hybrid](notebooks/experiments/qcc-shared-products-hybrid.ipynb) và nộp lên Kaggle. Tăng **0.05610** so với baseline 28.09486. Dùng hybrid làm mốc cho các thử nghiệm tiếp theo.
 - **Local GM của baseline với salt rỗng: 28.094875356507906**. Khác với điểm public đã quan sát.
 - P1A, P1B, P2A, P2B và P3A **chưa có bằng chứng tăng điểm public**. P2A có cải thiện local cực nhỏ, không thay đổi điểm hiển thị 28.09486.
-- [Hybrid shared products](notebooks/experiments/qcc-shared-products-hybrid.ipynb) dựa trên nguồn tham khảo có **GM upstream được báo cáo 28.150958723289854 (xấp xỉ 28.15096)**. Chưa có kết quả chạy hết notebook hybrid của chúng ta hoặc điểm nộp Kaggle do người dùng cung cấp. **Không ghi 28.15096 là best của chúng ta.**
+- Mục tiêu tiếp theo **28.30**. Người dùng quan sát 28.15096 ở khoảng top 600 và 28.30 ở khoảng top 50 ngày 18/11. Thứ hạng thay đổi theo leaderboard.
 - File nộp phải là **`/kaggle/working/submission.zip`**, đúng tên `submission.zip`. Một lượt chưa tạo được ZIP hoặc lỗi input không phải kết quả kiểm chứng.
 
 ## Baseline đã xác nhận
@@ -31,26 +31,26 @@ Notebook baseline chứa manifest đủ **18 member**, đối chiếu hash input
 | **P2A — refit W/H2_I** | [Notebook](notebooks/experiments/qcc-p2a-chemistry-refit.ipynb); output đã chạy, `run_id=b1271229a4` | Verifier chemistry PASS hai salt, cost **294762631.41066974** so với **294762632.0817748**. Local GM **28.09487537782971**, tăng **2.132180298985986e-8**. User nộp, public vẫn **28.09486**. | Cải thiện số học cực nhỏ, chưa có tăng điểm có ý nghĩa; tránh refit dài trên cấu trúc/khởi tạo tương tự. |
 | **P2B — invsqrt** | [Notebook](notebooks/experiments/qcc-p2b-invsqrt-optimization.ipynb); output `run_id=cd26c22bfc` | `no_screened_improvement`. Reuse affine không xuống 43Q; merge Toffoli = 0; refit góc không giảm cost; bỏ góc nhỏ nhất không khả thi trong miền đã thử. Thêm góc làm cost screen tăng **75006.42554 → 75121.00655**. Không có candidate qua verifier chính thức; user báo không thấy submission trong output. | Thử thay lịch tính/biểu diễn khi có giả thuyết mới; screen hai luồng measurement không thay verifier. |
 | **P3A — giảm chiều chemistry C44 → C43/C42** | [Notebook](notebooks/experiments/qcc-p3a-chemistry-compression.ipynb) | User báo **điểm vẫn y như cũ**; chưa có `p3a_experiment.json` hoặc receipts cụ thể trong tài liệu hiện có. Notebook có `baseline_fallback` khi không nhận candidate. **Không suy đoán pilot nào đã chạy hoặc lý do không tăng điểm.** | Cần output/report để phân tích trước khi thử P3B. |
-| **Shared products hybrid** | [Notebook](notebooks/experiments/qcc-shared-products-hybrid.ipynb); [notebook Atakan, run 370565476](https://www.kaggle.com/code/atakanaldemir/qcc-shared-products-and-controlled-refits?scriptVersionId=370565476) | Phối hợp invsqrt 44Q của Maoxin123, DQI closings của Grant Prater và chemistry loader/own703. Điểm **28.15096 là upstream tham khảo**, chưa phải submission của chúng ta. Lượt chạy user báo `FileNotFoundError` tại `science17_package.json`, dừng trước ZIP. Đã sửa notebook trong repo: ưu tiên input đã gắn, hoặc tải các dataset public version ghim và kiểm SHA256; hướng dẫn bật Kaggle Internet. Chưa có kết quả chạy lại sau sửa. | Chạy lại trên Kaggle; đọc `hybrid_experiment.json`, receipts và `submission.zip`; sau khi nộp mới cập nhật best public. |
+| **Shared products hybrid** | [Notebook](notebooks/experiments/qcc-shared-products-hybrid.ipynb) · [nguồn Atakan, run 370565476](https://www.kaggle.com/code/atakanaldemir/qcc-shared-products-and-controlled-refits?scriptVersionId=370565476) | Lượt đầu lỗi `FileNotFoundError` ở `science17_package.json`. Repo sửa ở `4b39a8a`. Ngày 18/11 người dùng xác nhận đã chạy hybrid, nộp và đạt **28.15096 public**. | Lưu hybrid làm đối chứng; dùng manifest và receipts của đúng lượt nộp khi so từng task. |
 
 **Lưu ý P2A:** output sàng lọc từng có `screened_cost≈214119646` và `projected_gm≈31.25353` do tính thiếu lượt ANGLE. Đây **không phải** cost/GM đã xác minh. Mỗi pass chemistry dùng **4025 Toffoli**, forward + reverse **8050**, toàn block encoding **14712**. Dùng cost chính thức **294762631.41066974** trong bảng trên.
 
 **Thời gian đã quan sát:** lượt P2A người dùng chạy khoảng **40 phút 30 giây** cho toàn notebook; refit có ngân sách 30 phút. P2B khoảng **93 giây**. Không chuyển những số đó thành dự báo cho nhánh khác.
 
-## Bản hybrid đang chờ đối chiếu
+## Hybrid đã nộp — 28.15096 public
 
-Notebook hybrid nguồn hiện trên `main` được sửa ở commit `4b39a8a9af7adbdd5dc3ecb6c1f553de6b5133c4`. Phần tìm input đã được kiểm tra cú pháp, dùng input gắn sẵn, cache khi tải và chặn hash sai bằng bài test cô lập. **Chưa chạy đầy đủ verifier Kaggle hoặc quan sát điểm public của bản này.**
+Bản sửa input trên `main` ở commit `4b39a8a9af7adbdd5dc3ecb6c1f553de6b5133c4`. Bằng chứng về điểm là kết quả nộp do người dùng báo. Chưa có `hybrid_experiment.json` của lượt đó để đối chiếu phiên bản chính xác, run_id, lựa chọn từng task, cấu hình đã gắn, salt, cost, GM local, receipts và SHA256 ZIP. GM **28.150958723289854** là số từ run upstream.
 
 - Input baseline vẫn cần dữ liệu cuộc thi, chemistry C44 và nguồn DQI baseline đúng hash. Hai input bổ sung là [Atakan shared products, version 1](https://www.kaggle.com/datasets/atakanaldemir/qcc-shared-4022-loaders-and-own703-weights/versions/1) và [Grant merged closings, version 4](https://www.kaggle.com/datasets/grantprater/vqcc-dqi-61c8348d-merged-closings/versions/4). Gắn bằng **Add Input** hoặc bật **Settings → Internet → On** để notebook tải khi thiếu.
 - Tên output cố định: `/kaggle/working/submission.zip`. Báo cáo: `/kaggle/working/hybrid_experiment.json`.
-- Chỉ xem là candidate mới khi các hash, verifier và ZIP cuối đều PASS; trạng thái `mixed_portfolio_packaged`/`baseline_fallback` có thể vẫn dùng thành phần baseline. Nếu input hoặc verifier lỗi, ghi lỗi và không tuyên bố đạt 28.15096.
+- Khi nhận report, liên kết `run_id`, `selection`, `members`, `local_default_gm`, `alternate_salt_gm` và `submission_zip_sha256` với lượt nộp. Cấu hình input bên trên mô tả notebook.
 
 ## Quy tắc ghi tiếp nhật ký
 
 1. Trước khi thay code/đề xuất nhánh mới, đọc file này, notebook best, report mới nhất và [plan](IMPROVEMENT_PLAN.md). Nếu plan mâu thuẫn với bằng chứng mới, cập nhật plan hoặc nêu rõ chỗ đã lỗi thời.
 2. Sau mỗi lượt chạy, thêm **ngày, nhánh, run_id, phiên bản notebook, hash artifact, cấu hình/salt, cost từng task, local GM, status/verifier, tên ZIP và điểm public nếu đã nộp**. Ghi rõ thông tin nào chưa có; không điền bằng ước lượng.
 3. Chỉ đổi **best public** khi có điểm nộp được người dùng báo hoặc bằng chứng Kaggle tương đương; chỉ đổi **best local** khi verifier chính thức khớp đúng artifact. Đánh dấu riêng kết quả upstream, mô hình screen và dự phóng.
-4. Giữ baseline 28.09486 làm mốc fallback đến khi một submission mới được xác nhận tốt hơn. Không coi tệp ZIP còn lại từ session cũ là artifact hiện hành. ZIP cuối phải mang tên `submission.zip`, đúng 18 member và đối chiếu hash.
+4. So điểm mới với hybrid 28.15096. Giữ baseline 28.09486 và manifest làm phương án dự phòng có thể phục hồi. ZIP cuối phải mang tên `submission.zip`, đúng 18 member và đối chiếu hash.
 5. Nếu thiếu report hoặc đầu ra, ghi trạng thái **chưa rõ** và yêu cầu output cụ thể để chẩn đoán; không suy ra nguyên nhân hay tuyên bố thắng từ tên notebook.
 
 ## Nguồn để truy vết
