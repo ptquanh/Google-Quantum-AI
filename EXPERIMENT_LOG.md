@@ -57,6 +57,10 @@ Notebook [qcc-frontier-invsqrt-chemistry.ipynb](notebooks/experiments/qcc-fronti
 
 Pilot cục bộ trên invsqrt thật dời 13 phép ghi và cấp phát lại ancilla. Kết quả vẫn 44Q, không giảm CCX. Replay giữ cùng phase mask, rotation mask, thanh ghi đầu vào và cleanup trên toàn miền 3133452 đầu vào với hai luồng HMR cố định. Với hai loader nhiều CCX nhất từ science17 (angle 0: 292, angle 1: 287), phép gom cặp tích không tìm được rewrite. Luồng chọn artifact và kiểm ZIP 18 member đã qua smoke test bằng verifier giả lập. Dự phóng 28.20027 dùng cost upstream. Chưa có run_id Kaggle, full receipt, ZIP Kaggle hoặc điểm public cho notebook này. Best public hiện tại 28.15096.
 
+### Sửa khởi tạo verifier Python 3.13 — 18/11/2026
+
+Người dùng báo lượt Kaggle trên bản `5fbe12a` đã qua phần nạp nguồn Atakan v1 và Grant DQI v4, sau đó dừng trong `setup_inputs()` với `TypeError`. Lệnh tìm thư mục cài đặt gọi `sysconfig.get_path()` mà thiếu tên đường dẫn. Đã sửa thành `sysconfig.get_path('purelib')` trong tiến trình Python của venv. Kiểm tra cục bộ bằng Python 3.13.5 và 3.12.14 với tệp giả lập xác nhận `setup_inputs()` chép tệp vào đúng venv, kiểm SHA256 và ghi `inputs_ready`. Chưa có lượt chạy verifier chính thức hoặc ZIP mới từ bản sửa. Best public là 28.15096.
+
 ## Quy tắc ghi tiếp nhật ký
 
 1. Trước khi thay code/đề xuất nhánh mới, đọc file này, notebook best, report mới nhất và [plan](IMPROVEMENT_PLAN.md). Nếu plan mâu thuẫn với bằng chứng mới, cập nhật plan hoặc nêu rõ chỗ đã lỗi thời.
