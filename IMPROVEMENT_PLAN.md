@@ -1,12 +1,45 @@
-# Kế hoạch cải thiện điểm — mục tiêu 28.30
+# Kế hoạch nâng điểm từ 28.15096 lên 28.30
 
-## Mốc hiện hành ngày 18/11/2026
+## Quyết định ngày 18/11/2026
 
-Người dùng đã chạy notebook hybrid và nộp được **28.15096 public**. Các số liệu P1–P3A bên dưới dùng mốc lịch sử 28.09486. Bằng chứng chi tiết nằm trong [nhật ký](EXPERIMENT_LOG.md).
+Best public của đội là **28.15096**. Dùng invsqrt mới của Maoxin123 trong notebook Asterios Panoras làm điểm xuất phát cho thử nghiệm tiếp theo. Nhập từng thành phần vào quy trình kiểm chứng hybrid, sau đó tự viết bộ sinh lịch tính. Điểm **28.20041** do người dùng thấy trên Kaggle. Liên kết hiện dẫn tới notebook v23 có tiêu đề **28.20043**. Từ ba cost thực trong receipt upstream, GM là **28.2004255183**. Chưa có lượt nộp của đội cho bộ này. Mốc top 50 phụ thuộc thời điểm.
 
-Từ 28.15096 lên 28.30, tích ba cost phải còn tối đa `(28.15096 / 28.30)^3 = 0.98428377` lần hiện tại. Nếu chỉ đổi invsqrt, cần giảm cost khoảng 1.572%. Với cost invsqrt tham chiếu upstream 74797.36536, mục tiêu sàng lọc là khoảng 73621.83. Hiệu chỉnh ngưỡng theo receipt của lượt nộp khi có.
+### Vì sao chỉ cần nhập invsqrt trước
 
-Ưu tiên thử đổi lịch tính trên invsqrt hybrid 44Q của Maoxin123. Xác định các giá trị còn sống tại đỉnh qubit, thử giải phóng một ancilla rồi tính lại trước lần dùng tiếp theo. Nếu đạt 43Q, mức tăng chi phí cổng hiệu dụng tối đa để đủ 28.30 là khoảng 0.7174%, tương đương khoảng 12.20 đơn vị mỗi shot theo cost tham chiếu. Screen toàn miền và chạy verifier chính thức cho candidate. Nếu vẫn cải thiện nhưng chưa đủ mục tiêu, giữ phần tiết kiệm và ghép với một task khác đã kiểm chứng. Chưa có kết quả chạy nhánh này.
+| Task | Hybrid, cost tham chiếu | Receipt Asterios | GM khi thay lần lượt |
+|---|---:|---:|---:|
+| invsqrt | 74797.365357 | 74405.672384 | 28.200271 |
+| DQI | 346409762292.72 | 346404203610.11 | 28.200421 |
+| dfthcsos | 294642299.76 | 294642170.57 | 28.200426 |
+
+Hai task chưa thay ở mỗi hàng giữ cost từ bộ trước. Cột cuối là phép tính trên receipts upstream. Cột DQI dùng score quan sát được (0 value và 0 phase error trong 102400 shots), kể cả khi công thức hiển thị trong notebook quy đổi về 0 lỗi. Invsqrt đem lại khoảng 99.69% phần tăng GM này. Từ v23, `INV_B64` giải nén thành 178411 byte, SHA256 `d0227f3c548ae7f1a409159a143cf4a401de56a2414a5230a3efc4b38e0a8160`. Mạch DQI có hash `5f901c55…`, NPZ có hash `4d63be3d…`; receipt ghi đủ 18 hash. Nguồn v23 có SHA256 `54094304fb55cc6cab244893ec82e64f652bb0de12fc40988fe240fc90de149c` (chuỗi source UTF-8 của API). SHA256 của receipt đã đọc là `f58621bbb05fc85c7bc956e8a98b4abf4be20211c5ba18ee15ebfd0c2a70ae59`.
+
+[Notebook v23, run 371053062](https://www.kaggle.com/code/asteriospanoras/qcc-28-20043-lb-what-works-what-fails-and-why?scriptVersionId=371053062) · [Receipt của tác giả](https://www.kaggle.com/api/v1/kernels/output/download/asteriospanoras/qcc-28-20041-lb-what-works-what-fails-and-why/receipt.json) · [Nhật ký của đội](EXPERIMENT_LOG.md)
+
+### Lượt 1 — Tái lập tối thiểu
+
+1. Dùng ZIP hybrid đã nộp làm đối chứng khi có. Đọc manifest 18 member và receipt đúng hash. Nếu cần dựng lại, dùng các nguồn đã ghim của hybrid, ghi rõ đây là bản tái lập. Tài liệu lịch sử có cost upstream nên ngưỡng cuối cần hiệu chỉnh theo số đo thực tế.
+2. Chỉ thay `invsqrt.kmb` bằng bytes giải nén từ v23. Kiểm full SHA, so 17 member còn lại theo hash, chạy verifier chính thức invsqrt 200540928 shots. Kiểm toàn portfolio theo quy trình hybrid. Ghi chi phí thật, các salt, hash ZIP. Dự phóng riêng cho lượt này là 28.20027. Nếu đầu vào khác hash hoặc không PASS, giữ bộ đối chứng và ghi lý do.
+3. Nếu muốn đối chiếu nguyên bộ v23, lấy DQI và bộ chemistry từ `junmiaotiao/qcc-frontier-20261118w`. Thử từng task khi có đủ hash, ghép NPZ với 15 loader đã xác minh và so hash sau ghi NPZ. Chỉ đổi DQI khi có PASS, chi phí thực và số lỗi trên các salt đã ấn định. Bước này chỉ thêm khoảng 0.000155 GM so với lượt chỉ thay invsqrt; có thể làm sau pilot 43Q. Nếu dùng trực tiếp v23, đặt `WRITE_SUBMISSION=True` để xuất ZIP vào working; mặc định notebook viết vào `/tmp`. Khi dùng quy trình của đội, xuất đúng `/kaggle/working/submission.zip`.
+
+### Lượt 2 — Bộ sinh lịch tính invsqrt của đội
+
+Mục tiêu trên đủ bộ v23 là cost invsqrt khoảng **73623.0** nếu hai task kia đứng yên. Ở 44Q, cần giảm khoảng **17.8 Toffoli-equivalent/shot**. Ở 43Q, tổng chi phí cổng được tăng tối đa khoảng **21.1 đơn vị/shot** (1.249%) so với 1691.038 hiện tại. Tính lại hai ngưỡng từ receipt của portfolio được chọn ở lượt 1. Ví dụ, 43Q với +1% chi phí cổng cho GM khoảng 28.32326 trên đủ bộ v23.
+
+- **Đo trên đúng mạch.** Bộ đọc KMB của P2B giải mã và mã hóa lại `d0227f3c…` khớp từng byte. Mạch có 44 qubit, 22 qubit thanh ghi x, 20526 lệnh, 1517 CCX, 32 CCZ và 48 lệnh rotation tĩnh. Receipt cho 33 fine rotations/shot và trường hợp sát ngưỡng nhất là x=231. Phân tích tĩnh bảo thủ đã làm trên file này thấy 448 đoạn chưa chứng minh được qubit tạm nào sạch (7988 vị trí sau lệnh, đoạn dài nhất 884). Cách đếm: bắt đầu với 22 dây tạm bằng 0, giữ 22 dây x dành riêng, lan truyền trạng thái chắc chắn bằng 0 qua các cổng, công nhận reset/HMR vô điều kiện ở ngoài khối PUSH, gộp các vị trí liên tiếp có đủ 44 dây chưa giải phóng. Đây là cận bảo thủ, số đoạn có thể giảm khi phân tích nhánh và quan hệ XOR.
+- **Pilot đề xuất.** Dành 20 phút dựng graph phụ thuộc giá trị, pha, bit đo và khoảng sống theo nhánh, gộp các đoạn lặp theo cấu trúc. Trong 40 phút kế, chọn 2–3 họ đoạn chiếm phần lớn đỉnh để thử giải phóng sớm và tính lại hoặc dời phép tính qua các lệnh độc lập. Sinh biến thể bằng script có seed, version và danh sách phép đổi. Phải xử lý đủ mọi đỉnh để thực sự xuất mạch 43Q. Đếm lại width trên mạch đã ghi và ước lượng cả Toffoli lẫn rotation synthesis theo tần suất thực thi. Các thời lượng là ngân sách sàng lọc, không gồm full verifier.
+- **Chọn ứng viên.** Screen trên toàn miền 3133452 giá trị x và các luồng đo cố định, kiểm pha, thanh ghi x và ancilla cleanup. Ghi phản ví dụ, gồm x=231 khi tái hiện đối chứng. Full verifier trên bytes cuối cho ứng viên tốt nhất; dùng receipt với số shots và SHA khớp. Nếu còn 44Q mà giảm cost, vẫn giữ ứng viên. Nếu hết pilot mà width hoặc cost chưa cải thiện, lưu danh sách đỉnh chặn và chuyển sang nhánh chemistry. Những kết quả âm về LP hoặc bỏ rotation trong §8 của Asterios áp dụng cho các hash cũ họ đã quét.
+- **Đo đóng góp riêng.** Chạy cùng runtime theo thứ tự hybrid → chỉ đổi invsqrt upstream → chỉ thêm lịch tính tự sinh → ghép chemistry nếu thắng. Với mỗi dòng ghi hash cha/con, source + seed/phiên bản trình sinh, Q, chi phí cổng/shot, cost, margin, GM theo receipt, điểm public khi nộp. Phần cải thiện của đội bắt đầu từ phép so với invsqrt upstream trên cùng portfolio.
+
+### Lượt 3 — Ghép hai cải thiện nhỏ nếu 43Q chưa đủ
+
+Từ 28.20041 lên 28.30 cần giảm khoảng **1.052% cost một task**, hoặc khoảng **0.5274% trên mỗi task trong hai task**. Ví dụ invsqrt −0.6% và chemistry −0.5% cho GM khoảng 28.3043. Chỉ dùng dự phóng này khi giữ DQI cố định.
+
+Thử bộ sinh loader của đội cho 1–2 loader tốn nhất. Giữ nguyên bảng góc trước, tìm cách chia sẻ tích Boolean giữa các bit đầu ra, tính cả cổng tạo và dọn ancilla. Kiểm đủ 2048 địa chỉ và pha/cleanup, sau đó đếm hai lượt ANGLE và Q toàn task bằng runtime. Với T=14706, nếu Q và lambda_eff giữ nguyên, cần tiết kiệm khoảng **37 Toffoli/pass** để giảm 0.5% cost chemistry; nếu muốn đạt mục tiêu chỉ bằng chemistry thì khoảng **78/pass** trên tổng 15 loader. Pilot 60 phút; chỉ mở rộng khi công thức mới thực sự giảm cost trên loader đã biên dịch. Nếu phải sửa angle words, refit riêng với các góc đã lượng tử hóa và chạy verifier cả bộ. Dừng quét lại các cặp DQI đã khai thác và refit dài trên cùng bảng góc khi chưa có giả thuyết mới.
+
+### Kiểm soát phụ thuộc nguồn ngoài
+
+Giữ dữ liệu chính thức và runtime gắn với verifier. Với mỗi artifact cộng đồng, ghi owner, version, license/NOTICE, hash bytes và task dùng nó. Ưu tiên tối thiểu hóa dependency ở đường chạy dựng ZIP: lượt 1 chỉ cần baseline đã xác minh, invsqrt nhúng và runtime; các dataset vẽ biểu đồ/lịch sử chỉ phục vụ phân tích của upstream. Nếu nguồn mất hoặc đổi, báo theo từng task và dùng thành phần đối chứng đúng hash. Lưu bản vá hoặc trình sinh và kiểm tra tái tạo hash khi có thể. Một portfolio trùng 18 member với đối thủ có cùng đầu vào cho bộ chấm; giá trị của nguồn ngoài là mốc kỹ thuật, còn cách bứt điểm là giảm cost hoặc lỗi trên artifact đội thực sự nộp.
 
 ## Kế hoạch lịch sử từ baseline 28.09486
 

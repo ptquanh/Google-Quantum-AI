@@ -45,6 +45,12 @@ Bản sửa input trên `main` ở commit `4b39a8a9af7adbdd5dc3ecb6c1f553de6b513
 - Tên output cố định: `/kaggle/working/submission.zip`. Báo cáo: `/kaggle/working/hybrid_experiment.json`.
 - Khi nhận report, liên kết `run_id`, `selection`, `members`, `local_default_gm`, `alternate_salt_gm` và `submission_zip_sha256` với lượt nộp. Cấu hình input bên trên mô tả notebook.
 
+## Đối chiếu notebook Asterios ngày 18/11/2026
+
+Đã kiểm nguồn v23, receipt upstream và bytes invsqrt nhúng. Tác giả sử dụng mạch Maoxin123 `d0227f3c…`, DQI boristown `5f901c55…` và bộ chemistry với NPZ leotang09 `4d63be3d…`. Receipt ghi PASS cả ba task tại salt mặc định, có 0 value/phase errors DQI. Dùng score thực của từng task cho GM **28.2004255183**. Best đã nộp của đội vẫn **28.15096**. Chưa có run_id, ZIP của đội hoặc điểm nộp mới cho nhánh này.
+
+Kiểm tra tại workspace: invsqrt 178411 byte, giải mã và mã hóa lại khớp SHA, 44Q/20526 lệnh. Scan trạng thái chắc chắn bằng 0 cho 448 đoạn đỉnh bảo thủ. Số liệu, quy tắc đếm, hash nguồn/receipt và các ngưỡng 43Q nằm trong [kế hoạch hiện hành](IMPROVEMENT_PLAN.md). Trạng thái là đã kiểm artifact và phân tích tĩnh; bước tiếp theo là verifier trên portfolio chỉ thay invsqrt.
+
 ## Quy tắc ghi tiếp nhật ký
 
 1. Trước khi thay code/đề xuất nhánh mới, đọc file này, notebook best, report mới nhất và [plan](IMPROVEMENT_PLAN.md). Nếu plan mâu thuẫn với bằng chứng mới, cập nhật plan hoặc nêu rõ chỗ đã lỗi thời.
