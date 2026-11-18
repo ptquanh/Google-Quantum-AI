@@ -118,15 +118,13 @@ Tổng giá trị giải thưởng: **150.000 USD**.
 
 Các giải bổ sung vẫn chịu yêu cầu của cuộc thi về giấy phép, khả năng tái lập và tài liệu hóa lời giải.
 
-## Hướng phát triển lời giải
+## Trạng thái thực nghiệm và hướng tiếp theo
 
-Kế hoạch hiện tại: [Cải thiện trực tiếp notebook từ baseline 28.09486](IMPROVEMENT_PLAN.md).
+[Nhật ký thử nghiệm và best hiện tại](EXPERIMENT_LOG.md) là nguồn đối chiếu bắt buộc trước khi phát triển hoặc nộp bản mới.
 
-- Dùng nguyên notebook `qcc-gap-3-residue-repair-and-c43-native-compiler(1).ipynb` đã được người dùng chạy thành công đạt **28.09486** làm baseline; không có giai đoạn P0 dựng lại baseline.
-- Sửa hoặc thêm cell tối ưu vào notebook hiện có, tái sử dụng runtime, verifier và phần đóng gói.
-- Ưu tiên mở rộng compiler DQI và tối ưu ANGLE loader chemistry; tiếp theo thử refit có ngân sách giới hạn và tối ưu invsqrt.
-- Kiểm chứng candidate mới, giữ baseline làm phương án dự phòng và chỉ ghép các cải tiến tương thích.
-- Các mốc điểm trong plan là kịch bản tính toán; chưa có kết quả tối ưu mới.
+- **Best public đã xác nhận: 28.09486**, từ notebook baseline trong `notebooks/best/`.
+- Các nhánh P1A, P1B, P2A, P2B và P3A chưa có bằng chứng tăng điểm public. Điểm 28.15096 của notebook shared products là **kết quả upstream tham khảo**, chưa phải điểm nộp của chúng ta.
+- Bản hybrid đã sửa lỗi nạp input và đang chờ chạy lại trên Kaggle. Xem [kế hoạch cải thiện](IMPROVEMENT_PLAN.md) như tài liệu giả thuyết; trạng thái thực tế và kết quả mới nhất nằm trong nhật ký.
 
 ## Tài nguyên chính thức
 
