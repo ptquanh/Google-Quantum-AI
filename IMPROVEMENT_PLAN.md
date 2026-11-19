@@ -1,10 +1,10 @@
-# Từ 28.20027 public đến 30+
+# Từ 28.23498 public đến 30+
 
 ## Kế hoạch đang áp dụng · 19/11/2026
 
-Đội đã nộp **28.20027**, khớp dự phóng đến năm chữ số thập phân. V60 của Koushik Rudra có GM **28.2349757429761** trong receipt và điểm public **28.23498** do người dùng báo cho notebook nguồn. Khoảng tăng trước mắt là **0.03471**. Theo cost v60 và cost đối chứng của portfolio trước, phần thay invsqrt đóng góp khoảng **0.00278 GM**, phần DQI **0.03192**, phần chemistry dưới **0.00001** khi thay theo thứ tự đó. Đây là phép ghép số liệu nguồn. Report của lượt 28.20027 chưa được cung cấp.
+Đội đã nộp notebook v60 và đạt **28.23498 public** theo xác nhận ngày 19/11/2026, tăng **0.03471** từ 28.20027. Mốc gần **28.30** còn cách **0.06502** điểm. Ngân sách cost bên dưới lấy từ receipt v60 của Koushik Rudra, có GM **28.2349757429761**. Report `v60_experiment.json` của lượt nộp của đội chưa có để đối chiếu cost, thành phần được chọn và hash ZIP.
 
-[Notebook chạy tiếp](notebooks/experiments/qcc-v60-block-compiler.ipynb) · [Notebook đạt 28.20027](notebooks/best/28.20027.ipynb) · [Receipt v60](https://www.kaggle.com/api/v1/kernels/output/download/koushikrudra/qcc-v60-frontier-verified/receipt.json)
+[Notebook đạt 28.23498](notebooks/best/28.23498.ipynb) · [Notebook đạt 28.20027](notebooks/best/28.20027.ipynb) · [Receipt v60](https://www.kaggle.com/api/v1/kernels/output/download/koushikrudra/qcc-v60-frontier-verified/receipt.json)
 
 ### Ngân sách cost từ v60
 
@@ -21,7 +21,7 @@ GM mới bằng GM v60 chia cho căn bậc ba của tích ba tỷ lệ cost mớ
 
 | Ưu tiên | Thí nghiệm | Tiêu chí quyết định |
 |---|---|---|
-| 1 · Tái lập v60 | Gắn output v60 và dữ liệu cuộc thi. Gắn thêm output 28.20027 khi có. So từng task bằng verifier, kiểm 18 hash trong ZIP cuối. | Với 18 hash v60, báo trạng thái tái lập. Ghi điểm public thực tế sau lượt nộp. Nếu có mạch DQI khác, so cost và lỗi ở cả hai salt cố định. |
+| 1 · Nộp v60 **(đã đạt 28.23498)** | Lưu notebook đã nộp làm đối chứng cho các pilot. | Khi có `v60_experiment.json`, xác nhận lựa chọn từng task, cost, kết quả verifier và hash của 18 thành phần. |
 | 2 · DQI, một buổi pilot 90 phút | Dùng 42 bộ ba dạng tuyến tính và 36 đa thức đầu ra từ `dqi_kernel.json`. Thử phân rã song tuyến ít tích hơn hoặc dùng lại tích giữa hai khối kề nhau. So ánh xạ cả 36 đầu ra cho mọi đầu vào bằng hệ số đa thức nhị phân, kể cả phần tuyến tính. Đối chiếu các khối 40/41 CCX riêng vì chúng có thể chỉ thực hiện một phần phép tính. | Một bản ≤41 CCX đạt tương đương là điều kiện thử nhân rộng. Tính số vị trí thực sự khớp và cost cả decoder. Nếu chỉ tiết kiệm 1 CCX × 239 lần, mức lý tưởng là 28.24113. Để một họ này tự lên 28.30 cần khoảng 11 CCX/lần với giả thiết mọi vị trí thực thi, Q và R giữ nguyên. Nếu sau pilot chỉ giảm CNOT, chuyển nhân lực sang invsqrt. |
 | 3 · Invsqrt, thử kiến trúc 43Q trong 90 phút | Ghi các giá trị sống ở đỉnh 44Q. Chọn một họ trung gian có thể xóa sớm và tính lại ở tất cả đỉnh, rồi so chi phí cổng thực thi theo shot, gồm cả rotation. Ưu tiên họ đã chặn bộ lập lịch cũ. | Từ v60, 43Q với chi phí cổng/shot cũ cho khoảng 28.45218. Để đạt 28.30, chi phí cổng/shot được tăng tối đa **1.622%**. Giữ một ứng viên nếu thật sự xuống 43Q và qua ngưỡng hòa vốn hoặc vẫn 44Q nhưng cost giảm. Replay toàn miền, kiểm phase, thanh ghi và ancilla rồi chạy full verifier. |
 | 4 · Chemistry, thử bộ sinh loader mới trong 60–90 phút | Giữ NPZ v60, chọn hai batch 0 và 1 làm pilot. Thử phân hoạch bit địa chỉ và tái tổng hợp nhiều đầu ra cùng lúc. Đo cả hai chiều chuyển tiếp giữa batch cũ/mới trên 1,220 địa chỉ, cộng phase HMR và cleanup. Mở rộng sang 15 loader khi có bằng chứng. | Định lượng theo toàn block encoding. Với T=14,706, Q=427 và lambda giữ nguyên, mục tiêu chemistry −4% cần tiết kiệm ít nhất **295 Toffoli/pass**. Dừng nhánh nếu lợi ích chỉ đến từ dùng loader của bảng góc khác hoặc tăng Q làm mất lợi ích T. |

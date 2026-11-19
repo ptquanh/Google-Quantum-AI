@@ -4,8 +4,9 @@ Cập nhật: **19/11/2026**. Đây là nguồn đối chiếu của repo cho k�
 
 ## Trạng thái nhanh
 
-- **Best public của đội 28.20027**. Người dùng xác nhận ngày 19/11/2026 rằng kết quả nộp khớp dự phóng. Mục tiêu 30+ và mốc gần 28.30 được tính lại từ v60 trong plan.
-- **Mốc public trước đó 28.15096** — người dùng xác nhận ngày 18/11/2026 đã chạy [notebook hybrid](notebooks/best/28.15096.ipynb) và nộp lên Kaggle. Tăng **0.05610** so với baseline 28.09486. Giữ hybrid làm đối chứng lịch sử.
+- **Best public của đội 28.23498**, người dùng xác nhận ngày 19/11/2026 đã chạy và nộp v60. Tăng **0.03471** so với 28.20027. [Notebook v60 đã nộp](notebooks/best/28.23498.ipynb).
+- **Mốc public trước đó 28.20027**, từ notebook frontier do người dùng xác nhận đã nộp ngày 19/11/2026. [Notebook frontier](notebooks/best/28.20027.ipynb).
+- **Mốc public hybrid 28.15096** — người dùng xác nhận ngày 18/11/2026 đã chạy và nộp. Tăng **0.05610** so với baseline 28.09486. [Notebook hybrid](notebooks/best/28.15096.ipynb).
 - **Local GM của baseline với salt rỗng: 28.094875356507906**. Khác với điểm public đã quan sát.
 - P1A, P1B, P2A, P2B và P3A **chưa có bằng chứng tăng điểm public**. P2A có cải thiện local cực nhỏ, không thay đổi điểm hiển thị 28.09486.
 - Mục tiêu tiếp theo **28.30**. Người dùng quan sát 28.15096 ở khoảng top 600 và 28.30 ở khoảng top 50 ngày 18/11. Thứ hạng thay đổi theo leaderboard.
@@ -17,7 +18,7 @@ Cập nhật: **19/11/2026**. Đây là nguồn đối chiếu của repo cho k�
 |---|---|---|
 | Frontier invsqrt / chemistry | Người dùng xác nhận notebook trước đã nộp và dự phóng trùng public | **28.20027 public**, tăng **0.04931** so với hybrid. [Notebook lưu theo điểm](notebooks/best/28.20027.ipynb) trỏ tới cùng Git blob với phiên bản frontier trong repo. Chưa có report hoặc SHA ZIP của lượt nộp để xác định chính xác từng thành phần. |
 | Koushik Rudra v60, nguồn public | Mã nguồn v1, receipt và ZIP lấy từ Kaggle. Đã so đủ 18 hash và hash ZIP | GM nguồn **28.2349757429761**. DQI 0 value/phase errors ở salt rỗng và `v60check`, 102,400 shot mỗi salt. Invsqrt kiểm 200,540,928 shot, worst ratio 0.9994556025 tại x=231. |
-| [Bộ biên dịch v60 của đội](notebooks/experiments/qcc-v60-block-compiler.ipynb) | Chạy trên KMB/NPZ thật ở workspace | Đã thử các nhánh bên dưới. Chưa có full verifier của đội, run_id Kaggle, ZIP nộp mới hay điểm public cho bản này. Notebook dùng full shots và kiểm lại manifest sau đóng gói. |
+| [Bộ biên dịch v60 của đội](notebooks/best/28.23498.ipynb) | Người dùng xác nhận đã chạy và nộp trên Kaggle ngày 19/11 | **28.23498 public**, tăng **0.03471** so với 28.20027. Report `v60_experiment.json`, run_id, cấu hình input thực tế, lựa chọn từng task, cost từng task, GM cục bộ, receipts verifier và hash ZIP của lượt nộp: chưa có. |
 
 | Task v60 | Cost mặc định upstream | Thành phần thắng |
 |---|---:|---|
@@ -74,7 +75,7 @@ Bản sửa input trên `main` ở commit `4b39a8a9af7adbdd5dc3ecb6c1f553de6b513
 
 ## Đối chiếu notebook Asterios ngày 18/11/2026
 
-Đã kiểm nguồn v23, receipt upstream và bytes invsqrt nhúng. Tác giả sử dụng mạch Maoxin123 `d0227f3c…`, DQI boristown `5f901c55…` và bộ chemistry với NPZ leotang09 `4d63be3d…`. Receipt ghi PASS cả ba task tại salt mặc định, có 0 value/phase errors DQI. Dùng score thực của từng task cho GM **28.2004255183**. Best đã nộp của đội vẫn **28.15096**. Chưa có run_id, ZIP của đội hoặc điểm nộp mới cho nhánh này.
+Đã kiểm nguồn v23, receipt upstream và bytes invsqrt nhúng. Tác giả sử dụng mạch Maoxin123 `d0227f3c…`, DQI boristown `5f901c55…` và bộ chemistry với NPZ leotang09 `4d63be3d…`. Receipt ghi PASS cả ba task tại salt mặc định, có 0 value/phase errors DQI. Dùng score thực của từng task cho GM **28.2004255183**. Tại thời điểm đối chiếu v23 ngày 18/11, best đã nộp của đội là **28.15096**. Khi đó chưa có run_id, ZIP của đội hoặc điểm nộp mới cho nhánh này.
 
 Kiểm tra tại workspace: invsqrt 178411 byte, giải mã và mã hóa lại khớp SHA, 44Q/20526 lệnh. Scan trạng thái chắc chắn bằng 0 cho 448 đoạn đỉnh bảo thủ. Số liệu, quy tắc đếm, hash nguồn/receipt và các ngưỡng 43Q nằm trong [kế hoạch hiện hành](IMPROVEMENT_PLAN.md). Trạng thái là đã kiểm artifact và phân tích tĩnh; bước tiếp theo là verifier trên portfolio chỉ thay invsqrt.
 
@@ -82,11 +83,11 @@ Kiểm tra tại workspace: invsqrt 178411 byte, giải mã và mã hóa lại k
 
 Notebook [qcc-frontier-invsqrt-chemistry.ipynb](notebooks/experiments/qcc-frontier-invsqrt-chemistry.ipynb) xác minh hybrid 18 member, thử invsqrt Maoxin123 `d0227f3c548ae7f1a409159a143cf4a401de56a2414a5230a3efc4b38e0a8160` từ Asterios v23 (371053062), rồi thử lập lịch và hai loader chemistry. Nạp ZIP hybrid khớp manifest nếu có, hoặc dựng từ Atakan v1 và Grant v4. Dùng verifier gốc, full shots và các salt đã ghi trong hybrid. Notebook tạo `/kaggle/working/submission.zip` và `frontier_experiment.json`.
 
-Pilot cục bộ trên invsqrt thật dời 13 phép ghi và cấp phát lại ancilla. Kết quả vẫn 44Q, không giảm CCX. Replay giữ cùng phase mask, rotation mask, thanh ghi đầu vào và cleanup trên toàn miền 3133452 đầu vào với hai luồng HMR cố định. Với hai loader nhiều CCX nhất từ science17 (angle 0: 292, angle 1: 287), phép gom cặp tích không tìm được rewrite. Luồng chọn artifact và kiểm ZIP 18 member đã qua smoke test bằng verifier giả lập. Dự phóng 28.20027 dùng cost upstream. Chưa có run_id Kaggle, full receipt, ZIP Kaggle hoặc điểm public cho notebook này. Best public hiện tại 28.15096.
+Pilot cục bộ trên invsqrt thật dời 13 phép ghi và cấp phát lại ancilla. Kết quả vẫn 44Q, không giảm CCX. Replay giữ cùng phase mask, rotation mask, thanh ghi đầu vào và cleanup trên toàn miền 3133452 đầu vào với hai luồng HMR cố định. Với hai loader nhiều CCX nhất từ science17 (angle 0: 292, angle 1: 287), phép gom cặp tích không tìm được rewrite. Luồng chọn artifact và kiểm ZIP 18 member đã qua smoke test bằng verifier giả lập. Dự phóng 28.20027 dùng cost upstream. Người dùng xác nhận ngày 19/11 đã nộp notebook này và đạt **28.20027 public**. Chưa có run_id Kaggle, full receipt hoặc hash ZIP của lượt nộp.
 
 ### Sửa khởi tạo verifier Python 3.13 — 18/11/2026
 
-Người dùng báo lượt Kaggle trên bản `5fbe12a` đã qua phần nạp nguồn Atakan v1 và Grant DQI v4, sau đó dừng trong `setup_inputs()` với `TypeError`. Lệnh tìm thư mục cài đặt gọi `sysconfig.get_path()` mà thiếu tên đường dẫn. Đã sửa thành `sysconfig.get_path('purelib')` trong tiến trình Python của venv. Kiểm tra cục bộ bằng Python 3.13.5 và 3.12.14 với tệp giả lập xác nhận `setup_inputs()` chép tệp vào đúng venv, kiểm SHA256 và ghi `inputs_ready`. Chưa có lượt chạy verifier chính thức hoặc ZIP mới từ bản sửa. Best public là 28.15096.
+Người dùng báo lượt Kaggle trên bản `5fbe12a` đã qua phần nạp nguồn Atakan v1 và Grant DQI v4, sau đó dừng trong `setup_inputs()` với `TypeError`. Lệnh tìm thư mục cài đặt gọi `sysconfig.get_path()` mà thiếu tên đường dẫn. Đã sửa thành `sysconfig.get_path('purelib')` trong tiến trình Python của venv. Kiểm tra cục bộ bằng Python 3.13.5 và 3.12.14 với tệp giả lập xác nhận `setup_inputs()` chép tệp vào đúng venv, kiểm SHA256 và ghi `inputs_ready`. Tại thời điểm sửa, chưa có kết quả verifier hoặc ZIP tạo từ bản sửa và best public là 28.15096.
 
 ## Quy tắc ghi tiếp nhật ký
 
