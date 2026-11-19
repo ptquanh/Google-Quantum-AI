@@ -6,6 +6,17 @@
 
 [Notebook đạt 28.23498](notebooks/best/28.23498.ipynb) · [Notebook đạt 28.20027](notebooks/best/28.20027.ipynb) · [Receipt v60](https://www.kaggle.com/api/v1/kernels/output/download/koushikrudra/qcc-v60-frontier-verified/receipt.json)
 
+### Hai lượt Kaggle có thể chạy cùng buổi tối
+
+| Ưu tiên | Notebook | Cấu hình và dấu hiệu kiểm tra |
+|---|---|---|
+| 1 | [DQI tensor](notebooks/experiments/qcc-v60-dqi-tensor-night.ipynb) | 45 phút tìm kiếm mặc định. Kiểm đa thức Boolean trên mọi dây và hash sau khi đảo ghép. Đọc `dqi_tensor_night.json`. |
+| 2 | [Chemistry gauge](notebooks/experiments/qcc-v60-chem-gauge-night.ipynb) | 45 phút tìm kiếm mặc định. Phép quay nhóm 3–6 cột có kiểm Gram và giữ tất cả word angles. Đọc `chem_gauge_night.json`. |
+
+Chạy ở hai phiên Kaggle CPU, mỗi phiên gắn competition và output v60 v1. Cả hai dùng cùng đối chứng `v60-fc105917b4`. Khi có ứng viên, notebook tự chạy verifier ở salt rỗng và `notebook-verification`. Chỉ trạng thái `verified_improvement` mới có ZIP từ lượt mới. So GM salt rỗng ở cùng độ chính xác hiển thị với 28.23498 trước khi dùng lượt nộp. Nếu cả hai nhánh giảm cost, ghép hai member đã xác minh và kiểm SHA từng thành phần trước khi tạo một bộ nộp chung.
+
+Nếu cả hai báo `no_screened_candidate` hoặc `no_verified_cost_improvement`, bước tiếp theo là thử tạo lịch dùng chung tích giữa các khối DQI có cùng đầu vào, đồng thời tái tổng hợp chuyển tiếp của hai loader chemistry theo bảng góc v60. Ưu tiên đo mức giảm trên toàn task. Đối với invsqrt, mở lại 43Q khi có bản biểu diễn chuẩn hóa khác giải quyết khoảng sống 1.671–2.554.
+
 ### Ngân sách cost từ v60
 
 GM mới bằng GM v60 chia cho căn bậc ba của tích ba tỷ lệ cost mới/cũ. Các cột cost ở mỗi hàng là **ba phương án độc lập**, mỗi lần chỉ một task thay đổi.

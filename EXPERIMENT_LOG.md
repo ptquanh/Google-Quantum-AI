@@ -71,6 +71,17 @@ Khoảng dài nhất xuất hiện ở cả hai phép đo, từ **1,671 đến 2
 
 Đối chiếu dự phòng DQI trên mạch v60. Họ 42 CCX `d4b9263a…` có đủ hạng 12 trên cả 4,095 lát song tuyến ứng với đầu vào thứ nhất khác 0. Họ 41 CCX `a91007ef…` có 1,052 lát hạng 11. Họ 40 CCX `e28d0c25…` có 152 lát hạng 10 và 1,440 lát hạng 11. Tính chất đủ hạng của mọi lát khác 0 được bảo toàn qua đổi cơ sở khả nghịch riêng ở hai đầu vào và đầu ra, nên hai họ nhỏ hơn không thể thay thẳng cho họ 42 CCX bằng các đổi cơ sở như vậy. Chưa có mạch DQI thay thế.
 
+### Notebook chạy song song qua đêm trên v60 · 19/11/2026
+
+Hai notebook dùng ZIP nguồn SHA256 `5a7d4c93c07ab9c3bb90a4aec10af73c5636896b4ae6add87da936fef90baafe` và receipt đối chứng `v60-fc105917b4`. Ngân sách mặc định mỗi notebook là 45 phút tìm kiếm, cộng thời gian xác minh. Cài đúng runtime theo manifest SHA256 đã ghi của v60.
+
+| Nhánh | Sàng lọc cục bộ trên v60 | Lượt Kaggle |
+|---|---|---|
+| [DQI tensor](notebooks/experiments/qcc-v60-dqi-tensor-night.ipynb) | `dqi-tensor-smoke-6192026`, 40 giây, 203.216 bước trong 32/400 họ, chưa tìm được template giảm CCX. SHA256 đầu vào `4471b4933c18fd654a3ab7cf15cb01958b98ccbd9b2ce37d567289fff10962f5`. SHA256 chẩn đoán `94dc00fb5fd2153ec8a139008f86051f217f507d26f4c421c67f5ebf0ef6207e`. | `dqi_tensor_night.json`, 102.400 shots mỗi salt khi có ứng viên. |
+| [Chemistry gauge](notebooks/experiments/qcc-v60-chem-gauge-night.ipynb) | `chem-gauge-smoke-6192027`, 65 giây, 3.315 phép thử không đổi Lambda bậc hai từ 270.1148412823841. SHA256 đầu vào `6ef06081cb9c5752ee7235c86d480ddfc5db027f01e5d5d66a544dbda85d1958`. SHA256 chẩn đoán `e6490747aa091572f508df6155e1f5186c08288de0e708bebb6b958afeb71057`. | `chem_gauge_night.json`, 78.080 shots mỗi salt khi có ứng viên. |
+
+Đã kiểm phép rút gọn tensor GF(2) trên fixture, ghép và đảo ghép hai họ toy KMB khớp SHA gốc, và gradient hóa học bằng sai phân tâm. Thử luồng báo cáo và đóng gói cho cả hai notebook với receipt giả lập qua bốn trường hợp: không có ứng viên, verifier báo lỗi, một salt tăng cost, và cả hai salt giảm cost. Trường hợp cuối tạo ZIP 18 member và khớp manifest. Hai lượt sàng lọc trên v60 chưa có verifier chính thức cho ứng viên, cost mới, GM mới, ZIP mới hoặc điểm public mới.
+
 ## Baseline đã xác nhận
 
 Nguồn: notebook `notebooks/best/28.09486.ipynb`, kế thừa portfolio của [boristown](https://www.kaggle.com/code/boristown/qcc-gap-3-residue-repair-and-c43-native-compiler). User đã nộp và báo **28.09486**.
