@@ -54,6 +54,12 @@ ZIP nguồn v60 SHA256 `5a7d4c93c07ab9c3bb90a4aec10af73c5636896b4ae6add87da936fe
 
 **Đầu vào và output lần tới.** Gắn competition và output Koushik v60. Output 28.20027 của đội là tùy chọn để so từng task. Báo cáo `v60_experiment.json` lưu cost, salt, run_id, lựa chọn và hash ZIP. `dqi_kernel.json` lưu vị trí, ánh xạ dây, tensor và chứng nhận cho lần thay kernel kế. Phiên bản hiện tại tên ZIP cố định là `submission.zip`. Lượt verifier đầy đủ của đội đã chạy trên Kaggle và được ghi ở mục v60-fc105917b4.
 
+### Chẩn đoán đỉnh 44Q của invsqrt v60 · 19/11/2026
+
+Phân tích cục bộ mạch invsqrt 20,578 lệnh từ run v60, SHA256 `ecf908fec987b61a9aee39ceba0d9082abf7236547997aebfde9018243773be5`. Giữ riêng 22 dây đầu vào và theo dõi 22 dây tạm. Phân tích bảo thủ dựa trên dây biết chắc bằng 0 cho 448 khoảng đỉnh. Replay bit-parallel trên cả 3,133,452 đầu vào hợp lệ, theo các batch 524,288 và lần lượt với HMR=0 rồi một luồng HMR theo seed 42. Phép hợp các vị trí trước lệnh mà mỗi dây tạm có ít nhất một trường hợp khác 0 tăng từ 5,653 lên 5,972 khi thêm luồng seed 42.
+
+Khoảng dài nhất xuất hiện ở cả hai phép đo, từ **1,671 đến 2,554** theo chỉ số lệnh bắt đầu từ 0, tổng 884 vị trí trước lệnh. Kiểm quan hệ affine trên 44 dây và hằng số tại vị trí 1,671, 2,113 và 2,554 với 524,288 đầu vào đầu tiên, HMR=0, cho hạng đầy đủ ở cả ba vị trí. Một phép thay dây bằng tổ hợp XOR trên các dây còn lại không giải quyết được ba điểm đó trong lịch hiện tại. Đây là kết quả phân tích và replay của mạch v60, chưa có mạch 43Q, verifier mới hay điểm nộp mới.
+
 ## Baseline đã xác nhận
 
 Nguồn: notebook `notebooks/best/28.09486.ipynb`, kế thừa portfolio của [boristown](https://www.kaggle.com/code/boristown/qcc-gap-3-residue-repair-and-c43-native-compiler). User đã nộp và báo **28.09486**.
