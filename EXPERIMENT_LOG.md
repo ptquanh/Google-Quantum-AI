@@ -1,14 +1,41 @@
 # Nhật ký thử nghiệm và best hiện tại — Google Quantum AI QCC
 
-Cập nhật: **18/11/2026**. Đây là nguồn đối chiếu của repo cho kết quả thực nghiệm. [Kế hoạch cải thiện](IMPROVEMENT_PLAN.md) mô tả giả thuyết và ngân sách, có thể cũ hơn nhật ký này. Mọi con số dưới đây giữ riêng ba cấp bằng chứng: **điểm Kaggle người dùng đã nộp**, **verifier cục bộ**, và **ước lượng/nguồn tham khảo**.
+Cập nhật: **19/11/2026**. Đây là nguồn đối chiếu của repo cho kết quả thực nghiệm. [Kế hoạch cải thiện](IMPROVEMENT_PLAN.md) mô tả giả thuyết và ngân sách, có thể cũ hơn nhật ký này. Mọi con số dưới đây giữ riêng ba cấp bằng chứng: **điểm Kaggle người dùng đã nộp**, **verifier cục bộ**, và **ước lượng/nguồn tham khảo**.
 
 ## Trạng thái nhanh
 
-- **Best public 28.15096** — người dùng xác nhận ngày 18/11/2026 đã chạy [notebook hybrid](notebooks/best/28.15096.ipynb) và nộp lên Kaggle. Tăng **0.05610** so với baseline 28.09486. Dùng hybrid làm mốc cho các thử nghiệm tiếp theo.
+- **Best public của đội 28.20027**. Người dùng xác nhận ngày 19/11/2026 rằng kết quả nộp khớp dự phóng. Mục tiêu 30+ và mốc gần 28.30 được tính lại từ v60 trong plan.
+- **Mốc public trước đó 28.15096** — người dùng xác nhận ngày 18/11/2026 đã chạy [notebook hybrid](notebooks/best/28.15096.ipynb) và nộp lên Kaggle. Tăng **0.05610** so với baseline 28.09486. Giữ hybrid làm đối chứng lịch sử.
 - **Local GM của baseline với salt rỗng: 28.094875356507906**. Khác với điểm public đã quan sát.
 - P1A, P1B, P2A, P2B và P3A **chưa có bằng chứng tăng điểm public**. P2A có cải thiện local cực nhỏ, không thay đổi điểm hiển thị 28.09486.
 - Mục tiêu tiếp theo **28.30**. Người dùng quan sát 28.15096 ở khoảng top 600 và 28.30 ở khoảng top 50 ngày 18/11. Thứ hạng thay đổi theo leaderboard.
 - File nộp phải là **`/kaggle/working/submission.zip`**, đúng tên `submission.zip`. Một lượt chưa tạo được ZIP hoặc lỗi input không phải kết quả kiểm chứng.
+
+## Kết quả 19/11/2026
+
+| Lượt | Bằng chứng | Kết quả |
+|---|---|---|
+| Frontier invsqrt / chemistry | Người dùng xác nhận notebook trước đã nộp và dự phóng trùng public | **28.20027 public**, tăng **0.04931** so với hybrid. [Notebook lưu theo điểm](notebooks/best/28.20027.ipynb) trỏ tới cùng Git blob với phiên bản frontier trong repo. Chưa có report hoặc SHA ZIP của lượt nộp để xác định chính xác từng thành phần. |
+| Koushik Rudra v60, nguồn public | Mã nguồn v1, receipt và ZIP lấy từ Kaggle. Đã so đủ 18 hash và hash ZIP | GM nguồn **28.2349757429761**. DQI 0 value/phase errors ở salt rỗng và `v60check`, 102,400 shot mỗi salt. Invsqrt kiểm 200,540,928 shot, worst ratio 0.9994556025 tại x=231. |
+| [Bộ biên dịch v60 của đội](notebooks/experiments/qcc-v60-block-compiler.ipynb) | Chạy trên KMB/NPZ thật ở workspace | Đã thử các nhánh bên dưới. Chưa có full verifier của đội, run_id Kaggle, ZIP nộp mới hay điểm public cho bản này. Notebook dùng full shots và kiểm lại manifest sau đóng gói. |
+
+| Task v60 | Cost mặc định upstream | Thành phần thắng |
+|---|---:|---|
+| Invsqrt | 74,383.69875786705 | Leo Tang đóng gói mạch Maoxin123 `ecf908fec987b61a9aee39ceba0d9082abf7236547997aebfde9018243773be5` |
+| DQI | 345,236,065,276.47076 | Koushik áp dụng thêm 18 vị trí pair-window lên e208d350, SHA `4471b4933c18fd654a3ab7cf15cb01958b98ccbd9b2ce37d567289fff10962f5`. Cost salt thứ hai 345,235,997,565.9845. |
+| Chemistry | 294,642,169.5116752 | Family Leo Tang `66c43c75…`, NPZ `6ef06081cb9c5752ee7235c86d480ddfc5db027f01e5d5d66a544dbda85d1958` và 15 loader. |
+
+ZIP v60 SHA256 `5a7d4c93c07ab9c3bb90a4aec10af73c5636896b4ae6add87da936fef90baafe`. Receipt SHA256 `b707ed5fcb4d3f99b3e72738802879726cfc89fd512c53285ffe1f99ff850be4`. Source UTF-8 SHA256 `67da3e82204306c97d9ecac45fc54529c9446dfc090a3259fe421650e4163cb2`. [Notebook nguồn](https://www.kaggle.com/code/koushikrudra/qcc-v60-frontier-verified) · [Receipt](https://www.kaggle.com/api/v1/kernels/output/download/koushikrudra/qcc-v60-frontier-verified/receipt.json).
+
+**DQI.** Trên 349,389 CCX tĩnh, 300,852 nằm trong các đoạn liên tiếp X/CX/SWAP/CCX có ít nhất 8 CCX, với 400 dạng theo phép đổi tên dây. Kernel `d4b9263a…` gồm 1,330 lệnh, 36 dây và 42 CCX, khớp 239 lần. Tách được 42 tích của hai dạng tuyến tính trên hai nhóm 12 bit, truyền vào một nhóm 12 đầu ra. Biên dịch lại các đoạn CNOT giảm 1,330 còn 1,151 lệnh, vẫn 42 CCX. Đã thực sự ghép 239 bản, bớt **42,781 CNOT**. Hash mạch mới `745e76cbe51b02e86e428969ad382f8b73ed3503d82ec8ae52cf3ef9424bbdfc`. So đủ 36 đa thức Boolean của hai mẫu cho cùng chứng nhận `79efd3c8b98d2d620571f3b96e6537ceb79104960ee48bcd6b3ce991c662bd0f`. Đảo toàn bộ splice tái lập đúng SHA gốc. Đây là đối chứng cho bước giảm CCX. Các phép gom tích đơn giản trên các block một tầng đã sàng lọc cũng chưa giảm được CCX.
+
+**Invsqrt.** LP kiểm ràng buộc trên 3,133,452 đầu vào với luồng HMR=0. Biên tốt nhất sau refit là 2.107×10⁻¹² vòng. Bỏ riêng rotation ở các chỉ số 7016, 7068, 7106, 7156 cho biên lần lượt −3.012, −12.953, −29.889 và −70.875 (đơn vị 10⁻¹² vòng). Dùng giá đối ngẫu để chọn parity trong 22 bit đầu vào làm biên tăng lên 2.337, 2.568, 2.812 khi thêm 1, 2, 3 rotation. Tuy nhiên phần cost tổng hợp tương đương Toffoli tăng từ 238.602 lên 245.325, 252.078, 258.826. Thử đổi parity tại bốn vị trí rotation rồi refit cũng không vượt mức đối chứng. Không chọn các mạch này để nộp.
+
+**Chemistry.** Kiểm toàn bộ 15 loader v60 bằng mô phỏng bit song song trên 1,220 địa chỉ, khởi tạo word đúng cho cả hai chiều, theo dõi hệ số pha của từng phép HMR, selection và cleanup. Không có phép thay CCX bằng tổ hợp affine trong quét cục bộ này. So thêm các output boristown, Manvender và Atakan science17, ba bộ có cùng vector đếm CCX từng loader với v60. Các loader prvsiyan từ bảng góc khác đều trượt phép kiểm giao diện trên v60. Pilot xoay trực giao cột của `[W; H2_I]` bảo toàn Gram trong 2.3×10⁻¹⁶, chỉ giảm thành phần Lambda bậc hai khoảng 1.3×10⁻⁹. Đã dừng các nhánh này.
+
+**Kiểm tra đóng gói.** Đã chạy luồng notebook với ZIP nguồn thật và verifier giả lập cho bước chọn/đóng ZIP. Kết quả khớp đủ 18 member. Đã kiểm chiều thuận/nghịch trên KMB DQI thật và dùng fixture thay số CCX để thử cập nhật header/packet. GM của smoke test dùng cost từ receipt nguồn.
+
+**Đầu vào và output lần tới.** Gắn competition và output Koushik v60. Output 28.20027 của đội là tùy chọn để so từng task. Báo cáo `v60_experiment.json` lưu cost, salt, run_id, lựa chọn và hash ZIP. `dqi_kernel.json` lưu vị trí, ánh xạ dây, tensor và chứng nhận cho lần thay kernel kế. Phiên bản hiện tại tên ZIP cố định là `submission.zip`. Verifier đầy đủ ở môi trường này thiếu input chính thức của cuộc thi, API competition tải ẩn danh trả HTTP 401.
 
 ## Baseline đã xác nhận
 
@@ -66,7 +93,7 @@ Người dùng báo lượt Kaggle trên bản `5fbe12a` đã qua phần nạp n
 1. Trước khi thay code/đề xuất nhánh mới, đọc file này, notebook best, report mới nhất và [plan](IMPROVEMENT_PLAN.md). Nếu plan mâu thuẫn với bằng chứng mới, cập nhật plan hoặc nêu rõ chỗ đã lỗi thời.
 2. Sau mỗi lượt chạy, thêm **ngày, nhánh, run_id, phiên bản notebook, hash artifact, cấu hình/salt, cost từng task, local GM, status/verifier, tên ZIP và điểm public nếu đã nộp**. Ghi rõ thông tin nào chưa có; không điền bằng ước lượng.
 3. Chỉ đổi **best public** khi có điểm nộp được người dùng báo hoặc bằng chứng Kaggle tương đương; chỉ đổi **best local** khi verifier chính thức khớp đúng artifact. Đánh dấu riêng kết quả upstream, mô hình screen và dự phóng.
-4. So điểm mới với hybrid 28.15096. Giữ baseline 28.09486 và manifest làm phương án dự phòng có thể phục hồi. ZIP cuối phải mang tên `submission.zip`, đúng 18 member và đối chiếu hash.
+4. So điểm mới với best public đang ghi ở đầu nhật ký. Giữ baseline 28.09486 và manifest làm phương án dự phòng có thể phục hồi. ZIP cuối phải mang tên `submission.zip`, đúng 18 member và đối chiếu hash.
 5. Nếu thiếu report hoặc đầu ra, ghi trạng thái **chưa rõ** và yêu cầu output cụ thể để chẩn đoán; không suy ra nguyên nhân hay tuyên bố thắng từ tên notebook.
 
 ## Nguồn để truy vết

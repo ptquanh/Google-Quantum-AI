@@ -1,4 +1,42 @@
-# Kế hoạch nâng điểm từ 28.15096 lên 28.30
+# Từ 28.20027 public đến 30+
+
+## Kế hoạch đang áp dụng · 19/11/2026
+
+Đội đã nộp **28.20027**, khớp dự phóng đến năm chữ số thập phân. V60 của Koushik Rudra có GM **28.2349757429761** trong receipt và điểm public **28.23498** do người dùng báo cho notebook nguồn. Khoảng tăng trước mắt là **0.03471**. Theo cost v60 và cost đối chứng của portfolio trước, phần thay invsqrt đóng góp khoảng **0.00278 GM**, phần DQI **0.03192**, phần chemistry dưới **0.00001** khi thay theo thứ tự đó. Đây là phép ghép số liệu nguồn. Report của lượt 28.20027 chưa được cung cấp.
+
+[Notebook chạy tiếp](notebooks/experiments/qcc-v60-block-compiler.ipynb) · [Notebook đạt 28.20027](notebooks/best/28.20027.ipynb) · [Receipt v60](https://www.kaggle.com/api/v1/kernels/output/download/koushikrudra/qcc-v60-frontier-verified/receipt.json)
+
+### Ngân sách cost từ v60
+
+GM mới bằng GM v60 chia cho căn bậc ba của tích ba tỷ lệ cost mới/cũ. Các cột cost ở mỗi hàng là **ba phương án độc lập**, mỗi lần chỉ một task thay đổi.
+
+| Mốc GM | Cần giảm nếu chỉ một task | Cost invsqrt tối đa | Cost DQI tối đa | Cost chemistry tối đa |
+|---|---:|---:|---:|---:|
+| 28.30 | 0.688% | 73,872.15 | 342.862 tỷ | 292.616 triệu |
+| 28.50 | 2.764% | 72,327.83 | 335.694 tỷ | 286.499 triệu |
+| 29.00 | 7.707% | 68,650.87 | 318.628 tỷ | 271.934 triệu |
+| 30.00 | 16.632% | 62,012.07 | 287.816 tỷ | 245.637 triệu |
+
+### Thứ tự chạy và quyết định
+
+| Ưu tiên | Thí nghiệm | Tiêu chí quyết định |
+|---|---|---|
+| 1 · Tái lập v60 | Gắn output v60 và dữ liệu cuộc thi. Gắn thêm output 28.20027 khi có. So từng task bằng verifier, kiểm 18 hash trong ZIP cuối. | Với 18 hash v60, báo trạng thái tái lập. Ghi điểm public thực tế sau lượt nộp. Nếu có mạch DQI khác, so cost và lỗi ở cả hai salt cố định. |
+| 2 · DQI, một buổi pilot 90 phút | Dùng 42 bộ ba dạng tuyến tính và 36 đa thức đầu ra từ `dqi_kernel.json`. Thử phân rã song tuyến ít tích hơn hoặc dùng lại tích giữa hai khối kề nhau. So ánh xạ cả 36 đầu ra cho mọi đầu vào bằng hệ số đa thức nhị phân, kể cả phần tuyến tính. Đối chiếu các khối 40/41 CCX riêng vì chúng có thể chỉ thực hiện một phần phép tính. | Một bản ≤41 CCX đạt tương đương là điều kiện thử nhân rộng. Tính số vị trí thực sự khớp và cost cả decoder. Nếu chỉ tiết kiệm 1 CCX × 239 lần, mức lý tưởng là 28.24113. Để một họ này tự lên 28.30 cần khoảng 11 CCX/lần với giả thiết mọi vị trí thực thi, Q và R giữ nguyên. Nếu sau pilot chỉ giảm CNOT, chuyển nhân lực sang invsqrt. |
+| 3 · Invsqrt, thử kiến trúc 43Q trong 90 phút | Ghi các giá trị sống ở đỉnh 44Q. Chọn một họ trung gian có thể xóa sớm và tính lại ở tất cả đỉnh, rồi so chi phí cổng thực thi theo shot, gồm cả rotation. Ưu tiên họ đã chặn bộ lập lịch cũ. | Từ v60, 43Q với chi phí cổng/shot cũ cho khoảng 28.45218. Để đạt 28.30, chi phí cổng/shot được tăng tối đa **1.622%**. Giữ một ứng viên nếu thật sự xuống 43Q và qua ngưỡng hòa vốn hoặc vẫn 44Q nhưng cost giảm. Replay toàn miền, kiểm phase, thanh ghi và ancilla rồi chạy full verifier. |
+| 4 · Chemistry, thử bộ sinh loader mới trong 60–90 phút | Giữ NPZ v60, chọn hai batch 0 và 1 làm pilot. Thử phân hoạch bit địa chỉ và tái tổng hợp nhiều đầu ra cùng lúc. Đo cả hai chiều chuyển tiếp giữa batch cũ/mới trên 1,220 địa chỉ, cộng phase HMR và cleanup. Mở rộng sang 15 loader khi có bằng chứng. | Định lượng theo toàn block encoding. Với T=14,706, Q=427 và lambda giữ nguyên, mục tiêu chemistry −4% cần tiết kiệm ít nhất **295 Toffoli/pass**. Dừng nhánh nếu lợi ích chỉ đến từ dùng loader của bảng góc khác hoặc tăng Q làm mất lợi ích T. |
+
+Các thời lượng là ngân sách tìm kiếm đề xuất. Thời gian chạy verifier tính riêng. Với bước 2, 239 khối chỉ chứa 10,038 CCX tĩnh. Mục tiêu DQI −6% cần khoảng 21,952 Toffoli thực thi/shot nếu R và Q cố định. Muốn lấy đủ phần DQI phải tìm thêm các biến thể của kernel, tối ưu nhiều họ, hoặc giảm cả width. Benchmark của khối 42 CCX cho phép kiểm tra bộ biên dịch trước khi chi thời gian cho toàn decoder.
+
+Để thử một phân rã mới, gắn JSON tên `dqi_template_candidate.json` với `source_family` bằng hash 64 ký tự và `ops` là danh sách cặp [opcode, danh sách wire ID]. ID dây theo thứ tự xuất hiện trong kernel. Notebook chỉ ghép khi phép tính trùng trên 36 đầu ra và số CCX giảm. Nó đảo phép ghép để kiểm SHA gốc rồi chạy verifier DQI cả hai salt cho ứng viên.
+
+**Kịch bản phối hợp cho 30+.** Invsqrt giảm 8%, DQI giảm 6% và chemistry giảm 4% thì GM khoảng **30.04174**. Nếu chia đều, mỗi task cần giảm **5.8834%** để đạt 30.00. Mỗi lần có receipt mới, thay cả ba cost thực vào công thức. Các mốc này là tiêu chí phân bổ công sức. Kết quả trình bày trong nhật ký mới xác định tiến độ đã đạt.
+
+**Các phép thử đã đóng ngày 19/11.** Bỏ từng rotation trong bốn góc nhỏ nhất đều khiến biên sai số âm trên toàn miền đã screen. Thêm 1–3 parity vào invsqrt làm chi phí tổng hợp tăng. Nén CNOT trên kernel DQI thành công về kích thước mạch nhưng giữ 42 CCX. Bộ nạp của prvsiyan có vài batch ít CCX hơn nhưng không tái tạo được bảng v60 khi thử hai chiều. Chỉ mở lại những hướng này khi có giả thuyết mới thay đổi thành phần cost được chấm.
+
+## Lịch sử kế hoạch đến 18/11/2026
+
+Phần dưới lưu giả thuyết, ngân sách và phép tính tại từng mốc cũ.
 
 ## Quyết định ngày 18/11/2026
 
