@@ -60,6 +60,17 @@ Phân tích cục bộ mạch invsqrt 20,578 lệnh từ run v60, SHA256 `ecf908
 
 Khoảng dài nhất xuất hiện ở cả hai phép đo, từ **1,671 đến 2,554** theo chỉ số lệnh bắt đầu từ 0, tổng 884 vị trí trước lệnh. Kiểm quan hệ affine trên 44 dây và hằng số tại vị trí 1,671, 2,113 và 2,554 với 524,288 đầu vào đầu tiên, HMR=0, cho hạng đầy đủ ở cả ba vị trí. Một phép thay dây bằng tổ hợp XOR trên các dây còn lại không giải quyết được ba điểm đó trong lịch hiện tại. Đây là kết quả phân tích và replay của mạch v60, chưa có mạch 43Q, verifier mới hay điểm nộp mới.
 
+### Pilot giải tính và tính lại cho invsqrt v60 · 19/11/2026
+
+Đã triển khai và chạy toàn bộ bước sàng lọc của [notebook pilot 43Q](notebooks/experiments/qcc-v60-invsqrt43-pilot.ipynb) trong workspace, trên đúng `invsqrt.kmb` v60 có SHA256 `ecf908fec987b61a9aee39ceba0d9082abf7236547997aebfde9018243773be5`. Report `invsqrt43_pilot.json` của lượt `invsqrt43-95b4554160` có SHA256 `4d8a9ac23d0b46d1d670068529cefe92fdc355308cd2610b8da0ef653d8db7de`. Trạng thái `no_screened_43q_candidate`. Lượt này dùng mạch v60 đã xác minh làm đầu vào và không gọi verifier chính thức vì chưa có ứng viên đạt 43Q. Không có `submission.zip` mới hoặc điểm public mới.
+
+- Sàng lọc 2,932 khoảng nghỉ phù hợp với bộ cấp phát, dài ít nhất 8 vị trí và có hai điểm chèn ở cấp cao nhất. Dùng 4,363 giá trị x để tìm biểu thức XOR bậc tối đa hai ở hai đầu khoảng, rồi tổng hợp với phép biến đổi tuyến tính và CCX. Có 1,172 khoảng dưới ngân sách 19 CCX riêng lẻ trên mẫu và **1,165 khoảng** vẫn đúng ở cả hai đầu khi replay toàn bộ 3,133,452 giá trị x trên HMR=0 và HMR seed 42.
+- Với 422 khoảng đã replay chạm đến vùng 1,671–2,554, bài toán phủ lỏng cần ít nhất **41 CCX thêm vào** chỉ cho vùng này, kể cả khi bỏ qua xung đột giữa các khoảng. Con số áp dụng cho tập lịch và biểu thức đã tổng hợp. Ngân sách cho mục tiêu 28.30 theo cost DQI salt kiểm tra là **19 CCX thêm vào**. Ước lượng hòa vốn với invsqrt v60 chỉ cho phép khoảng 39.31 CCX thêm vào nếu đầu ra thực sự xuống 43Q.
+- Phép hợp tất cả các khoảng đạt replay còn bỏ trống 3,217 vị trí đỉnh theo bộ cấp phát. Ghép tham lam dưới ngân sách 19 CCX để được một lịch thử toàn mạch còn 6,354/8,451 vị trí đỉnh chưa phủ và vẫn cần **44Q**. Lịch thử 44Q khớp mặt nạ pha, mặt nạ rotation và cleanup trên toàn miền theo hai luồng HMR. Mạch thử nhỏ độc lập giảm từ 4Q xuống 3Q, kiểm phần ghép lại dây và phase replay.
+- Các dây 22–25 giữ thông tin chuẩn hóa trong khoảng nghỉ dài. Ở mỗi cặp điểm cắt đã xét, tồn tại hai x có các dây còn lại giống nhau và dây cần bỏ khác nhau dưới HMR=0. Ví dụ trước lệnh 401, x=1,048,576 và x=16 cho cùng giá trị trên 43 dây còn lại khi bỏ dây 25. Cần đổi biểu diễn chuẩn hóa hoặc cách thực hiện khối số học để thay đổi ràng buộc này.
+
+Đối chiếu dự phòng DQI trên mạch v60. Họ 42 CCX `d4b9263a…` có đủ hạng 12 trên cả 4,095 lát song tuyến ứng với đầu vào thứ nhất khác 0. Họ 41 CCX `a91007ef…` có 1,052 lát hạng 11. Họ 40 CCX `e28d0c25…` có 152 lát hạng 10 và 1,440 lát hạng 11. Tính chất đủ hạng của mọi lát khác 0 được bảo toàn qua đổi cơ sở khả nghịch riêng ở hai đầu vào và đầu ra, nên hai họ nhỏ hơn không thể thay thẳng cho họ 42 CCX bằng các đổi cơ sở như vậy. Chưa có mạch DQI thay thế.
+
 ## Baseline đã xác nhận
 
 Nguồn: notebook `notebooks/best/28.09486.ipynb`, kế thừa portfolio của [boristown](https://www.kaggle.com/code/boristown/qcc-gap-3-residue-repair-and-c43-native-compiler). User đã nộp và báo **28.09486**.
