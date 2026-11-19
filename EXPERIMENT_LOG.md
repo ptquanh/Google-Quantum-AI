@@ -4,7 +4,7 @@ Cập nhật: **19/11/2026**. Đây là nguồn đối chiếu của repo cho k�
 
 ## Trạng thái nhanh
 
-- **Best public của đội 28.23498**, người dùng xác nhận ngày 19/11/2026 đã chạy và nộp v60. Tăng **0.03471** so với 28.20027. [Notebook v60 đã nộp](notebooks/best/28.23498.ipynb).
+- **Best public của đội 28.23498**, người dùng xác nhận ngày 19/11/2026 đã chạy và nộp v60. Tăng **0.03471** so với 28.20027. GM verifier của lượt `v60-fc105917b4` là **28.234975742976097** với salt rỗng. [Notebook v60 đã nộp](notebooks/best/28.23498.ipynb).
 - **Mốc public trước đó 28.20027**, từ notebook frontier do người dùng xác nhận đã nộp ngày 19/11/2026. [Notebook frontier](notebooks/best/28.20027.ipynb).
 - **Mốc public hybrid 28.15096** — người dùng xác nhận ngày 18/11/2026 đã chạy và nộp. Tăng **0.05610** so với baseline 28.09486. [Notebook hybrid](notebooks/best/28.15096.ipynb).
 - **Local GM của baseline với salt rỗng: 28.094875356507906**. Khác với điểm public đã quan sát.
@@ -18,7 +18,23 @@ Cập nhật: **19/11/2026**. Đây là nguồn đối chiếu của repo cho k�
 |---|---|---|
 | Frontier invsqrt / chemistry | Người dùng xác nhận notebook trước đã nộp và dự phóng trùng public | **28.20027 public**, tăng **0.04931** so với hybrid. [Notebook lưu theo điểm](notebooks/best/28.20027.ipynb) trỏ tới cùng Git blob với phiên bản frontier trong repo. Chưa có report hoặc SHA ZIP của lượt nộp để xác định chính xác từng thành phần. |
 | Koushik Rudra v60, nguồn public | Mã nguồn v1, receipt và ZIP lấy từ Kaggle. Đã so đủ 18 hash và hash ZIP | GM nguồn **28.2349757429761**. DQI 0 value/phase errors ở salt rỗng và `v60check`, 102,400 shot mỗi salt. Invsqrt kiểm 200,540,928 shot, worst ratio 0.9994556025 tại x=231. |
-| [Bộ biên dịch v60 của đội](notebooks/best/28.23498.ipynb) | Người dùng xác nhận đã chạy và nộp trên Kaggle ngày 19/11 | **28.23498 public**, tăng **0.03471** so với 28.20027. Report `v60_experiment.json`, run_id, cấu hình input thực tế, lựa chọn từng task, cost từng task, GM cục bộ, receipts verifier và hash ZIP của lượt nộp: chưa có. |
+| [Bộ biên dịch v60 của đội](notebooks/best/28.23498.ipynb) | Người dùng xác nhận đã chạy và nộp trên Kaggle ngày 19/11, kèm `v60_experiment.json` | **28.23498 public**. Run `v60-fc105917b4` chọn v60 cho cả ba task, khớp SHA256 của toàn bộ 18 thành phần, năm lượt verifier đều PASS. |
+
+### Verifier trên Kaggle của đội · v60-fc105917b4
+
+Báo cáo `v60_experiment.json` có SHA256 `c878585c1c4295cbb278b61b4632dede0579d19fcb0b4ea63c7b47474f266f8a`. Run dùng output Koushik Rudra v60 và 19 file input chính thức, khớp toàn bộ hash đã ghim trong notebook v60 (Git blob `edb076ac057a1501c3b997dac31fea02ebb0d245`). `status = complete`, `packaging_status = v60_reproduced`. Manifest 18 thành phần trong report khớp từng member của ZIP nguồn.
+
+| Task | Shots mỗi lượt | Cost salt rỗng | Cost `notebook-verification` | Chi tiết |
+|---|---:|---:|---:|---|
+| `invsqrt` | 200,540,928 | 74,383.69875786705 | — | PASS, 44Q, worst error/tolerance 0.9994556024791729 |
+| `dqi` | 102,400 | 345,236,065,276.47076 | 346,821,523,694.0469 | PASS cả hai lượt. Lỗi giá trị/pha lần lượt 0/0 và 1/0, 890Q |
+| `dfthcsos` | 78,080 | 294,642,169.5116752 | 294,642,169.5116752 | PASS cả hai lượt, 427Q, 14,706 Toffoli toàn block, 4,022 Toffoli mỗi pass ANGLE |
+
+Local GM là **28.234975742976097** với salt rỗng và **28.191885599978065** khi dùng cost salt `notebook-verification` cho DQI và chemistry, kết hợp invsqrt salt rỗng. Một lỗi giá trị DQI đi kèm cost DQI tăng **0.45924%**, tương ứng GM giảm khoảng **0.04309**. Receipt upstream dùng salt thứ hai `v60check`, còn run của đội dùng `notebook-verification`.
+
+ZIP do notebook của đội đóng gói tại `/kaggle/working/submission.zip` có SHA256 `ed67c23159adf6c2ddf291720763cadfd69bcae3ff8f7ddb4ff5499122f14dfe` theo report. Hash toàn ZIP khác ZIP nguồn, còn hash 18 member khớp ZIP nguồn. Run cũng sinh bản DQI giảm 42,781 CNOT và 0 CCX để nghiên cứu, với hash `745e76cbe51b02e86e428969ad382f8b73ed3503d82ec8ae52cf3ef9424bbdfc`. Manifest đầu ra chọn `dqi.kmb` gốc v60, SHA256 `4471b4933c18fd654a3ab7cf15cb01958b98ccbd9b2ce37d567289fff10962f5`. Điểm public lấy từ lượt nộp do người dùng xác nhận.
+
+### Đối chiếu nguồn v60
 
 | Task v60 | Cost mặc định upstream | Thành phần thắng |
 |---|---:|---|
@@ -26,7 +42,7 @@ Cập nhật: **19/11/2026**. Đây là nguồn đối chiếu của repo cho k�
 | DQI | 345,236,065,276.47076 | Koushik áp dụng thêm 18 vị trí pair-window lên e208d350, SHA `4471b4933c18fd654a3ab7cf15cb01958b98ccbd9b2ce37d567289fff10962f5`. Cost salt thứ hai 345,235,997,565.9845. |
 | Chemistry | 294,642,169.5116752 | Family Leo Tang `66c43c75…`, NPZ `6ef06081cb9c5752ee7235c86d480ddfc5db027f01e5d5d66a544dbda85d1958` và 15 loader. |
 
-ZIP v60 SHA256 `5a7d4c93c07ab9c3bb90a4aec10af73c5636896b4ae6add87da936fef90baafe`. Receipt SHA256 `b707ed5fcb4d3f99b3e72738802879726cfc89fd512c53285ffe1f99ff850be4`. Source UTF-8 SHA256 `67da3e82204306c97d9ecac45fc54529c9446dfc090a3259fe421650e4163cb2`. [Notebook nguồn](https://www.kaggle.com/code/koushikrudra/qcc-v60-frontier-verified) · [Receipt](https://www.kaggle.com/api/v1/kernels/output/download/koushikrudra/qcc-v60-frontier-verified/receipt.json).
+ZIP nguồn v60 SHA256 `5a7d4c93c07ab9c3bb90a4aec10af73c5636896b4ae6add87da936fef90baafe`. Receipt SHA256 `b707ed5fcb4d3f99b3e72738802879726cfc89fd512c53285ffe1f99ff850be4`. Source UTF-8 SHA256 `67da3e82204306c97d9ecac45fc54529c9446dfc090a3259fe421650e4163cb2`. [Notebook nguồn](https://www.kaggle.com/code/koushikrudra/qcc-v60-frontier-verified) · [Receipt](https://www.kaggle.com/api/v1/kernels/output/download/koushikrudra/qcc-v60-frontier-verified/receipt.json).
 
 **DQI.** Trên 349,389 CCX tĩnh, 300,852 nằm trong các đoạn liên tiếp X/CX/SWAP/CCX có ít nhất 8 CCX, với 400 dạng theo phép đổi tên dây. Kernel `d4b9263a…` gồm 1,330 lệnh, 36 dây và 42 CCX, khớp 239 lần. Tách được 42 tích của hai dạng tuyến tính trên hai nhóm 12 bit, truyền vào một nhóm 12 đầu ra. Biên dịch lại các đoạn CNOT giảm 1,330 còn 1,151 lệnh, vẫn 42 CCX. Đã thực sự ghép 239 bản, bớt **42,781 CNOT**. Hash mạch mới `745e76cbe51b02e86e428969ad382f8b73ed3503d82ec8ae52cf3ef9424bbdfc`. So đủ 36 đa thức Boolean của hai mẫu cho cùng chứng nhận `79efd3c8b98d2d620571f3b96e6537ceb79104960ee48bcd6b3ce991c662bd0f`. Đảo toàn bộ splice tái lập đúng SHA gốc. Đây là đối chứng cho bước giảm CCX. Các phép gom tích đơn giản trên các block một tầng đã sàng lọc cũng chưa giảm được CCX.
 
@@ -36,7 +52,7 @@ ZIP v60 SHA256 `5a7d4c93c07ab9c3bb90a4aec10af73c5636896b4ae6add87da936fef90baafe
 
 **Kiểm tra đóng gói.** Đã chạy luồng notebook với ZIP nguồn thật và verifier giả lập cho bước chọn/đóng ZIP. Kết quả khớp đủ 18 member. Đã kiểm chiều thuận/nghịch trên KMB DQI thật và dùng fixture thay số CCX để thử cập nhật header/packet. GM của smoke test dùng cost từ receipt nguồn.
 
-**Đầu vào và output lần tới.** Gắn competition và output Koushik v60. Output 28.20027 của đội là tùy chọn để so từng task. Báo cáo `v60_experiment.json` lưu cost, salt, run_id, lựa chọn và hash ZIP. `dqi_kernel.json` lưu vị trí, ánh xạ dây, tensor và chứng nhận cho lần thay kernel kế. Phiên bản hiện tại tên ZIP cố định là `submission.zip`. Verifier đầy đủ ở môi trường này thiếu input chính thức của cuộc thi, API competition tải ẩn danh trả HTTP 401.
+**Đầu vào và output lần tới.** Gắn competition và output Koushik v60. Output 28.20027 của đội là tùy chọn để so từng task. Báo cáo `v60_experiment.json` lưu cost, salt, run_id, lựa chọn và hash ZIP. `dqi_kernel.json` lưu vị trí, ánh xạ dây, tensor và chứng nhận cho lần thay kernel kế. Phiên bản hiện tại tên ZIP cố định là `submission.zip`. Lượt verifier đầy đủ của đội đã chạy trên Kaggle và được ghi ở mục v60-fc105917b4.
 
 ## Baseline đã xác nhận
 
