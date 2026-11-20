@@ -1,14 +1,46 @@
-# Từ 28.23498 public đến 30+
+# Từ 28.24094 public đến 30+
 
-## Ưu tiên ngày 20/11/2026
+## Ưu tiên sau submission 28.24094 · 20/11/2026
 
-**Chạy [A/B v60 và manwithacat](notebooks/experiments/qcc-150k-portfolio-check.ipynb) trước các lượt search 45 phút.** Nạp v60 từ output 28.23498 của đội hoặc ZIP đã lưu trong một Kaggle Dataset private. Notebook tham chiếu công khai mới cho GM **28.2409631759** theo receipt, và người dùng đã thấy **28.24094 public** ở nguồn đó. [Đối chiếu hash, chi phí và giới hạn xác minh](EXPERIMENT_LOG.md#đối-chiếu-public-frontier-20112026).
+### Baseline đã khóa từ report
 
-1. Kiểm invsqrt `acc7b9c8…`, cost dự kiến giảm khoảng **22.03** ở 44Q. Ghép với DQI và chemistry v60 cho **28.23776** dự phóng.
-2. Kiểm DQI `f6b555a6…` ở hai salt. Chọn khi giảm cost ở salt mặc định và số lỗi lẫn cost ở cả hai salt đều không xấu hơn v60. Giữ chemistry v60 vì chi phí bằng nhau. Khi đưa DQI nào vào làm baseline nghiên cứu tiếp, dùng các lượt chạy paired cùng salt để đánh giá chênh lệch lỗi. Một lỗi DQI có thể làm mất khoảng **0.043** GM.
-3. Giữ mục tiêu **28.30** cho thay đổi cấu trúc. Từ GM receipt 28.2409631759, nếu hai task kia giữ nguyên thì cần giảm khoảng **0.6245%** cost của một task. Với DQI, ưu tiên đo vòng đời dây tạm và khả năng dùng chung tích qua ranh giới kernel. Với chemistry, thử bộ nạp trên bảng góc v60. Với invsqrt, dùng mạch 44Q đã đo tốt hơn làm đối chứng khi tiếp tục hướng 43Q.
+Report `portfolio_150k_check.json`, run `portfolio-150k-fbb2ff9f44`, có `status=verified_improvement`. Người dùng xác nhận public score của submission là **28.24094**; report để `public_score=null` vì không chứa trạng thái leaderboard.
 
-Đường tới **30+** vẫn dùng ngân sách ba task ở phần dưới. Mỗi lần thêm ứng viên, cập nhật công thức từ cost đo thực tế và so lại GM trên cấu hình DQI có lỗi.
+| Task | Thành phần đang dùng | Cost salt rỗng | Cost `notebook-verification` |
+|---|---|---:|---:|
+| Invsqrt | manwithacat-150k, 44Q | 74,361.66973599327 | — |
+| DQI | manwithacat-150k, 890Q | 345,118,737,157.6359 | 346,703,820,210.0891 |
+| Chemistry | team-v60, 427Q | 294,642,169.51167506 | 294,642,169.51167506 |
+
+DQI alternate có 1 value error / 0 phase error; baseline cùng salt cũng có 1 / 0 và cost baseline cao hơn. Vì vậy report đánh dấu `errors_no_worse=true` và chọn DQI manwithacat. Chemistry không được verifier chạy lại trong report; 16 thành phần được giữ nguyên vì receipt upstream cho cùng cost.
+
+- GM receipt default: **28.240963175903506**.
+- GM alternate: **28.19785946409149**.
+- ZIP đầu ra: SHA256 `63af428340c43c415712039020d5db709fd0b379692c0badbc476aa43e4e4215`.
+- Manifest 18 thành phần trong report là nguồn chuẩn. Không dùng ZIP v60 cũ làm baseline mới.
+
+### Thử nghiệm tiếp theo — Invsqrt 43Q
+
+Chạy [`qcc-150k-invsqrt43-frontier.ipynb`](notebooks/experiments/qcc-150k-invsqrt43-frontier.ipynb) trước khi mở lại các nhánh khác.
+
+- Khác với pilot v60 cũ, lần này đầu vào là invsqrt manwithacat-150k `acc7b9c8…`; kết quả âm trên `ecf908fe…` không áp dụng cho artifact này.
+- Chỉ thay `invsqrt.kmb`; 17 member còn lại bị khóa bằng SHA256.
+- Tìm động vùng pressure cao nhất, không tái sử dụng focus window cũ 1,671–2,554.
+- Sàng lọc tối đa 4,096 gap, biểu diễn lại ancilla bằng XOR/AND bậc hai, kiểm tra cut trên toàn bộ 3,133,452 input và hai luồng HMR cố định.
+- Mục tiêu là 43Q với tối đa **20 CCX thêm**. Gate-cost ceiling **1,710.6840099013025** bảo đảm GM alternate đạt ít nhất 28.30 nếu các cost khác giữ nguyên.
+- Cổng chấp nhận cuối: official verifier invsqrt 200,540,928 shots, đúng 43Q, cost thấp hơn **74,361.66973599327**, full manifest hợp lệ. Chỉ nộp khi report ghi `verified_improvement` và `candidate_packaged`. `baseline_fallback` chỉ để dự phòng, không phải cải thiện.
+
+### Sau pilot invsqrt
+
+Nếu không có candidate:
+
+1. Không lặp lại cùng phép fit trên cùng mạch. Lưu các gap không thể biểu diễn, collision witnesses và đoạn pressure chưa phủ vào log.
+2. Chuyển sang **chemistry loader synthesis** trên đúng NPZ/15 loader v60: chọn batch 0–1 làm pilot, tìm cách phân hoạch bit địa chỉ và tái tổng hợp đa đầu ra; tính cả forward/reverse, HMR phase, cleanup và resource toàn block. Không lặp lại gauge rotation 3–6 cột đã không giảm Lambda.
+3. Chỉ mở lại DQI khi có template hoặc phân rã mới ngoài 400 họ đã screen; không quét lại cùng family tensor đã thất bại.
+
+Mỗi lượt chỉ đổi một task, giữ manifest 17 thành phần còn lại, đo verifier với đúng salt và tính lại GM default/alternate. Không dùng ước lượng local hoặc điểm public của upstream thay cho verifier của candidate cuối.
+
+[Nhật ký thử nghiệm và best hiện tại](EXPERIMENT_LOG.md) là nguồn sự thật cho trạng thái đã chạy; phần bên dưới là kế hoạch lịch sử tại mốc 28.23498.
 
 ## Ngân sách và thử nghiệm tại mốc 28.23498 · 19/11/2026
 
