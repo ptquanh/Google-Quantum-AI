@@ -478,7 +478,7 @@ Patched `qcc-150k-chemistry-semantic-mapping.ipynb`:
 - Isolated replay from run `chem-a0b-dbfa3f1676` is explicitly marked superseded and not authoritative.
 - Still read-only: does not mutate KMB/NPZ, does not write `submission.zip`, and does not invoke outer `verify.verify`.
 
-**Current gate:** factorization axes verified; loader-to-tree-edge mapping still pending corrected Kaggle family replay. A1 QROM synthesis remains blocked. Do not claim any fresh score, cost or verifier receipt until the corrected notebook is run.
+**Status at this notebook-commit stage:** mapping replay was pending when this code commit was recorded. It was subsequently completed in Kaggle run `chem-a0b-2acb0ae6ba`; see the following “A0b corrected family-level replay — successful Kaggle run” entry. A0b now passes its mapping gate. The outer `verify.verify` wrapper and fresh official cost receipt remain unrun.
 
 ### A0b corrected family-level replay — successful Kaggle run `chem-a0b-2acb0ae6ba` — 20/11/2026
 
