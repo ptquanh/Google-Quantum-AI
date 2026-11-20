@@ -337,6 +337,46 @@ Execution hiện tại vẫn ghi `audit_partial` vì code chạy là phiên bả
 
 R/B/C axis labels và loader-to-tree-edge/word mapping vẫn unresolved. Official verifier fresh run chưa chạy. A1 chưa được mở cho tới khi A0b/source inspection xác minh mapping hoặc ghi rõ một kế hoạch A0b có bằng chứng; không suy diễn mapping từ 75 edges / 15 loaders.
 
+## A0 rerun sau filename fix — structural audit PASS — 20/11/2026
+
+Người dùng upload executed notebook `google-quantum-ai-competition(1).ipynb`. Run ID **`chem-a0-75c6602ac4`**. Đã đọc execution outputs của đủ 10 cells; execution_count 1–9 cho 9 code cells, không có traceback.
+
+### Kết luận
+
+**Status: `audit_structural_complete_mapping_pending` — structural checks PASS, semantic mapping vẫn pending.**
+
+Input:
+- Source path: `/kaggle/input/datasets/ptquanh/best-submission-of-gqai`
+- Bundle kind: `chemistry_members_from_extracted_portfolio`
+- Chemistry member hashes: 16/16 PASS.
+- Lưu ý: lần chạy này dùng extracted chemistry dataset, không phải full 18-member ZIP. Không ghi nhận full-portfolio manifest/ZIP hash từ lần chạy này.
+
+Parser:
+- Self-test PASS; operation histogram gồm BIT_STORE1, CCX, CX, HMR, HMR_IF, INFO_TAG, POP_CONDITION, PUSH_CONDITION, X, X_IF, Z_POW — mỗi loại 1.
+- ANGLE KMB parse: 15/15 PASS; parse_errors rỗng.
+- Filename exact set angle_k_0..14: True; 15 files, không có missing/unexpected.
+- Mỗi loader 128 qubit; selection width 11 (capacity 2,048); word register width 8.
+- Static CCX sum 4,022, khớp historical angle-pass reference; đây không phải fresh official Toffoli resource metric.
+
+NPZ:
+- SHA256 `6ef06081cb9c5752ee7235c86d480ddfc5db027f01e5d5d66a544dbda85d1958`.
+- Keys: U, W, H2_I, H1_I, Hsym_lower, tree_edges, angle_words.
+- Shapes: U=(8,143,76); W=(8,143,44); H2_I=(8,44); H1_I scalar; Hsym_lower=(2926,); tree_edges=(75,2); angle_words=(1220,75).
+- tree_edges: 75 edges, 76 nodes [0..75], 1 component, no self-loop, no duplicate undirected edge, cycle rank 0, forest; degree min 1, max 7.
+
+Runtime/verifier:
+- Official runtime status `hash_match`.
+- Historical receipt eligible=True (conditional on matching 16 chemistry hashes and official runtime).
+- Fresh official verifier `not_run` because `RUN_OFFICIAL_VERIFIER=False`.
+- Historical reference only: Q=427, T=14,706, cost=294,642,169.5116752 on both recorded salts. These are not fresh measurements from this run.
+- No submission.zip created or modified; no score/GM update.
+
+Remaining A0 gate:
+- `loader_to_tree_edge_mapping_verified=False`.
+- `factorization_axis_labels_R_B_C_verified=False`.
+- Status remains mapping_pending by design. Do not infer axis semantics from shape alone or infer 5 edges/loader from 75/15.
+- This run's notebook prints only the CSV path `/kaggle/working/chemistry_loader_profile.csv` and JSON path `/kaggle/working/chemistry_audit.json`; the CSV/JSON contents were not embedded in the uploaded .ipynb output. Request these two artifacts separately before using per-loader ranking or writing a semantic mapper.
+
 ## Quy tắc ghi tiếp nhật ký
 
 1. Trước khi thay code/đề xuất nhánh mới, đọc file này, notebook best, report mới nhất và [plan](IMPROVEMENT_PLAN.md). Nếu plan mâu thuẫn với bằng chứng mới, cập nhật plan hoặc nêu rõ chỗ đã lỗi thời.
