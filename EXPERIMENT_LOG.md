@@ -9,6 +9,7 @@ Cập nhật: **20/11/2026**. Đây là nguồn đối chiếu của repo cho k�
 - **Mốc public hybrid 28.15096** — người dùng xác nhận ngày 18/11/2026 đã chạy và nộp. Tăng **0.05610** so với baseline 28.09486. [Notebook hybrid](notebooks/best/28.15096.ipynb).
 - **GM receipt của portfolio hiện tại:** 28.240963175903506 ở salt rỗng; **28.19785946409149** với cost DQI ở salt `notebook-verification`. Public score người dùng xác nhận là **28.24094**; report JSON để `public_score=null` vì không chứa dữ liệu nộp leaderboard.
 - P1A, P1B, P2A, P2B và P3A **chưa có bằng chứng tăng điểm public**. P2A có cải thiện local cực nhỏ, không thay đổi điểm hiển thị 28.09486.
+- **Chemistry A0 structural audit PASS** (`chem-a0-75c6602ac4`); CSV/JSON đã phân tích. A0b semantic-mapping notebook đã commit, đang chờ Kaggle run; A1 QROM synthesis chưa được mở.
 - Mục tiêu tiếp theo **28.30**. Người dùng quan sát 28.15096 ở khoảng top 600 và 28.30 ở khoảng top 50 ngày 18/11. Thứ hạng thay đổi theo leaderboard.
 - File nộp phải là **`/kaggle/working/submission.zip`**, đúng tên `submission.zip`. Một lượt chưa tạo được ZIP hoặc lỗi input không phải kết quả kiểm chứng.
 
@@ -376,6 +377,65 @@ Remaining A0 gate:
 - `factorization_axis_labels_R_B_C_verified=False`.
 - Status remains mapping_pending by design. Do not infer axis semantics from shape alone or infer 5 edges/loader from 75/15.
 - This run's notebook prints only the CSV path `/kaggle/working/chemistry_loader_profile.csv` and JSON path `/kaggle/working/chemistry_audit.json`; the CSV/JSON contents were not embedded in the uploaded .ipynb output. Request these two artifacts separately before using per-loader ranking or writing a semantic mapper.
+
+## A0b — Chemistry semantic & loader-to-tree-edge mapping audit — 20/11/2026
+
+### Input artifacts received
+
+Người dùng upload hai output từ A0 run `chem-a0-75c6602ac4`:
+- `chemistry_audit.json`, SHA256 `bdec944aed81ac638c3b5863a7a3343af57d57e18ee10e68fc8f95012afdd656`.
+- `chemistry_loader_profile.csv`, SHA256 `6ca7ffe90de79a91524db64b64f269d260879caabc979bfdc7b11f5c7952db49`, 4,531 bytes, 15 rows × 32 columns.
+
+Chemistry NPZ SHA256: `6ef06081cb9c5752ee7235c86d480ddfc5db027f01e5d5d66a544dbda85d1958`. 16/16 chemistry member hashes match v60 manifest. Official verifier/runtime hashes in the JSON report match the pinned v60 runtime.
+
+### CSV profile — observed facts
+
+- 15/15 loaders parse PASS.
+- All 15 have 128 qubits, 11-bit selection, five word registers `word_0..word_4`, each 8 bits.
+- Therefore the observed circuit interface has `K=15`, `J=5`, `brot=8`.
+- Static profile sums: CCX=4,022; HMR=1,129; reset-R=1,129; CX=214,814; total operations=224,256.
+- Every KMB has `angle_words=0`, `unique_angle_words=0`, `info_tag_count=0`, and `z_pow=0`. These fields describe embedded KMB angle/Z_POW payload and INFO_TAG instructions; they do **not** imply that angle outputs are absent. The circuit outputs are exposed through the five `word_j` registers.
+- Static CCX counts are not the official verifier's Toffoli-equivalent resource metric.
+
+### NPZ shape and official-source contract
+
+| Array | Shape | Working axis interpretation |
+|---|---:|---|
+| U | (8, 143, 76) | (B, R, N) |
+| W | (8, 143, 44) | (B, R, C) |
+| H2_I | (8, 44) | (B, C) |
+| H1_I | scalar | scalar shift |
+| Hsym_lower | (2,926,) | lower triangle for N=76 |
+| tree_edges | (75, 2) | N−1 Givens edges |
+| angle_words | (1,220, 75) | address × angle/edge index |
+
+Official source excerpts and API signatures captured by A0 establish:
+- Circuit selection addresses span `a < N + R*B`.
+- `word_0..word_{J-1}` are output registers, each `brot` qubits.
+- Official verifier decodes words as `theta/pi = word / 2**(brot - 1)` against the ordered Givens `tree_edges`.
+- The verifier exposes `recover_words_from_circuits`, `register_layout`, `load_inputs`, `evaluate_words` and `reconstruct_u_vectors`.
+
+Shape arithmetic is internally consistent:
+- `N + R*B = 76 + 143*8 = 1,220` address rows.
+- `N - 1 = 75` Givens edges.
+- `K*J = 15*5 = 75` output words.
+
+**Mapping hypothesis, not yet a verified result:** loader `k` maps to `angle_words[:, 5*k:5*(k+1)]`, and these columns map in order to `tree_edges[5*k:5*(k+1)]`. This is supported by the official register contract and dimensions, but exact per-loader replay is still required. Do not label it PASS based on shape arithmetic alone.
+
+### A0b notebook committed
+
+Created [`qcc-150k-chemistry-semantic-mapping.ipynb`](notebooks/experiments/qcc-150k-chemistry-semantic-mapping.ipynb).
+- Latest notebook commit: `4c4ddb66b54e97a22da8a8e6334b4c6786cfb7a8`.
+- Notebook blob SHA256/SHA: `99088fea2c0f33bf5dc6506fd9367cb88b2b32b0`.
+- 7 cells; notebook JSON structure checked after commit.
+- Pins 16 chemistry member hashes and 13 official source/runtime hashes.
+- Derives B/R/C/N, address domain, edge count, J/brot and selection width from the current NPZ + official API.
+- Replays each of 15 KMBs independently with official `recover_words_from_circuits`; compares each output against its expected five-column `angle_words` slice; then checks the concatenated 1,220×75 table.
+- Compares official `evaluate_words` metrics and reconstructs U vectors using the official math API.
+- Writes incremental `chemistry_semantic_mapping.json`, `loader_edge_mapping.csv`, and `factorization_axis_analysis.md`.
+- Does not include or redistribute official verifier source text, does not mutate baseline members, does not run the full official chemistry verifier, and does not create `submission.zip`.
+
+**Status:** A0b code committed, **Kaggle execution pending**. A1 remains blocked until all 15 individual replays, the combined table equality and official word metrics pass. No fresh verifier cost, score or public-score change is claimed.
 
 ## Quy tắc ghi tiếp nhật ký
 
