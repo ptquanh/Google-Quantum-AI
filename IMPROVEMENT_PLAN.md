@@ -1,53 +1,566 @@
-# Từ 28.24094 public đến 30+
+# Kế hoạch kỹ thuật v2 — từ 28.24094 lên 30+
 
-## Ưu tiên sau submission 28.24094 · 20/11/2026
+Cập nhật: **20/11/2026**  
+Repository: [ptquanh/Google-Quantum-AI](https://github.com/ptquanh/Google-Quantum-AI)  
+Nguồn trạng thái thực nghiệm: [EXPERIMENT_LOG.md](EXPERIMENT_LOG.md)  
+Quy tắc chuyển giao agent: [AGENTS.md](AGENTS.md)
 
-### Baseline đã khóa từ report
+> **Mục đích:** đặc tả triển khai cho các notebook tiếp theo. Đây là kế hoạch nghiên cứu và kỹ thuật, không phải tuyên bố rằng các hướng bên dưới đã chạy hoặc đã cải thiện điểm. Mọi số liệu phải được phân loại: đã xác minh / suy ra từ số liệu / chưa kiểm chứng.
 
-Report `portfolio_150k_check.json`, run `portfolio-150k-fbb2ff9f44`, có `status=verified_improvement`. Người dùng xác nhận public score của submission là **28.24094**; report để `public_score=null` vì không chứa trạng thái leaderboard. Notebook đã nộp được lưu tại [notebooks/best/28.24094.ipynb](notebooks/best/28.24094.ipynb).
+## 0. Quyết định điều hành
 
-| Task | Thành phần đang dùng | Cost salt rỗng | Cost `notebook-verification` |
-|---|---|---:|---:|
-| Invsqrt | manwithacat-150k, 44Q | 74,361.66973599327 | — |
-| DQI | manwithacat-150k, 890Q | 345,118,737,157.6359 | 346,703,820,210.0891 |
-| Chemistry | team-v60, 427Q | 294,642,169.51167506 | 294,642,169.51167506 |
+1. **Baseline duy nhất cho thử nghiệm mới là portfolio public 28.24094**, không quay lại 28.09486 hoặc 28.23498.
+2. **Ưu tiên đầu tiên: audit cấu trúc chemistry hiện tại, sau đó mới thiết kế lại ANGLE/QROM loader.** Không bắt đầu bằng J-sweep cố định trước khi đọc được interface thực tế của 15 KMB loader và NPZ.
+3. **DQI là nhánh nghiên cứu thuật toán song song**, nhưng phải audit đúng DQI của portfolio 28.24094. Không mặc định kết quả tensor trên DQI v60 cũ áp dụng được.
+4. **Invsqrt 43Q affine/quadratic pilot hiện tại đã đóng.** Chỉ mở lại Invsqrt khi có cách biểu diễn hoặc thuật toán số học khác; không tăng số gap hoặc lặp lại cùng phép fit.
+5. Mỗi notebook chỉ được thay đổi **một task**. Giữ nguyên các task khác theo manifest 28.24094. Candidate chỉ được chấp nhận sau official verifier trên đúng bytes cuối.
+6. Không dùng projected GM, số CCX tĩnh, local replay hoặc upstream receipt thay cho cost verifier của candidate. Những số này chỉ là screening evidence.
 
-DQI alternate có 1 value error / 0 phase error; baseline cùng salt cũng có 1 / 0 và cost baseline cao hơn. Vì vậy report đánh dấu `errors_no_worse=true` và chọn DQI manwithacat. Chemistry không được verifier chạy lại trong report; 16 thành phần được giữ nguyên vì receipt upstream cho cùng cost.
+### 0.1. Các giả định bị loại khỏi kế hoạch cũ
 
-- GM receipt default: **28.240963175903506**.
-- GM alternate: **28.19785946409149**.
-- ZIP đầu ra: SHA256 `63af428340c43c415712039020d5db709fd0b379692c0badbc476aa43e4e4215`.
-- Manifest 18 thành phần trong report là nguồn chuẩn. Không dùng ZIP v60 cũ làm baseline mới.
+- Không dùng bảng dự phóng J=6–10 và GM 30.24 trong câu trả lời trước. Bảng đó **chưa được suy ra từ KMB/NPZ của portfolio hiện tại** và không phải kết quả compiler hoặc verifier.
+- Không coi P1B là thí nghiệm trên baseline hiện tại: notebook P1B ghi rõ nó bắt đầu từ portfolio 28.09486. Kết quả no_rewrites_found chỉ đóng family rewrite cục bộ đã thử trên artifact đó.
+- Không coi P3A là bằng chứng định lượng cho C43/C42 trên baseline hiện tại: người dùng báo điểm không đổi, nhưng repo chưa có p3a_experiment.json hoặc verifier receipts để xác định nguyên nhân.
+- DQI tensor smoke test 32/400 họ là thử nghiệm trên DQI v60 có SHA khác DQI 150k hiện tại. Đây chưa phải search hoàn tất và không được coi là kết luận về DQI hiện tại.
+- Không lấy anatomy của một public factorization/ANGLE compiler khác rồi gán J, K, temporary qubit hoặc cost của họ cho chemistry v60 của đội.
 
-### Kết quả pilot Invsqrt 43Q · 20/11/2026
+---
 
-[Notebook `qcc-150k-invsqrt43-frontier.ipynb`](notebooks/experiments/qcc-150k-invsqrt43-frontier.ipynb) đã chạy; report `invsqrt43_150k.json`, run `invsqrt43-150k-7da7bc2a9c` kết luận `no_screened_43q_candidate` và `baseline_fallback`.
+## 1. Baseline khóa và mục tiêu điểm
 
-- Toàn bộ 2,932 gaps đã được kiểm tra; tăng `MAX_GAPS` không có ích.
-- 335 fit overlap focus; relaxed MILP lower bound cần tối thiểu 107 CCX, lớn hơn ngân sách 20. Greedy không phủ được focus và partial global allocation vẫn 44Q.
-- Full-domain replay PASS chỉ áp dụng cho partial circuit 44Q, không phải 43Q candidate; không có official candidate verifier receipt.
-- ZIP đầu ra là baseline đóng gói lại (18 member hashes đúng baseline), SHA256 `dd0b448f4d541e854074e4fb72977cd2d6e15fcca2f5d87bc7ad46cdbc6df7b4`; **không nộp ZIP này để kỳ vọng cải thiện điểm**.
+### 1.1. Portfolio 28.24094
 
-### Hướng tiếp theo
+Người dùng xác nhận đã nộp portfolio **28.24094 public** ngày 20/11/2026. Notebook đã lưu: [notebooks/best/28.24094.ipynb](notebooks/best/28.24094.ipynb). Notebook kiểm chứng: [qcc-150k-portfolio-check.ipynb](notebooks/experiments/qcc-150k-portfolio-check.ipynb).
 
-1. Dừng family pebbling affine/quadratic với ngân sách 20 CCX; không lặp lại cùng search trên cùng 44Q circuit.
-2. Chuyển sang **chemistry loader synthesis** trên đúng NPZ/15 loader v60: chọn batch 0–1 làm pilot, tìm cách phân hoạch bit địa chỉ và tái tổng hợp đa đầu ra; tính cả forward/reverse, HMR phase, cleanup và resource toàn block. Không lặp lại gauge rotation 3–6 cột đã không giảm Lambda.
-3. Nếu muốn quay lại Invsqrt, cần một phép biến đổi khác về cấu trúc (không chỉ thay subset gap hoặc nới số lượng gap), và phải có phân tích cost trước khi chạy verifier tốn kém.
-4. Chỉ mở lại DQI khi có template hoặc phân rã mới ngoài 400 họ đã screen; không quét lại cùng family tensor đã thất bại.
+| Task | Artifact đang dùng | Q | Cost salt rỗng | Cost salt phụ |
+|---|---|---:|---:|---:|
+| Invsqrt | manwithacat-150k, SHA acc7b9c86b4f65c0204194779a85d2c6b6631538316ffab2091c416a178f60a0 | 44 | 74,361.66973599327 | Chưa có trong report portfolio |
+| DQI | manwithacat-150k, SHA f6b555a64f5924254bb8478c7f95179f49aa1383434c2e8e9b692cde1c44c76b | 890 | 345,118,737,157.6359 | 346,703,820,210.0891 |
+| Chemistry | team-v60, NPZ + 15 ANGLE loaders | 427 | 294,642,169.51167506 | 294,642,169.51167506 |
 
-Mỗi lượt chỉ đổi một task, giữ manifest 17 thành phần còn lại, đo verifier với đúng salt và tính lại GM default/alternate. Không dùng ước lượng local hoặc điểm public của upstream thay cho verifier của candidate cuối.
+DQI errors:
+- Salt rỗng: 0 value errors, 0 phase errors.
+- notebook-verification: 1 value error, 0 phase errors.
+- Baseline đối chứng ở salt phụ cũng có 1 value error / 0 phase error; candidate được chọn vì cost thấp hơn và lỗi không tệ hơn baseline.
 
-### Sau pilot invsqrt
+GM:
+- Default / salt rỗng: **28.240963175903506**.
+- Alternate DQI salt: **28.19785946409149**.
+- Public score do người dùng xác nhận: **28.24094**.
+- ZIP của portfolio: SHA256 **63af428340c43c415712039020d5db709fd0b379692c0badbc476aa43e4e4215**.
+- Submission có đúng **18 member**.
 
-Nếu không có candidate:
+Nguồn manifest chuẩn là report portfolio_150k_check.json của run portfolio-150k-fbb2ff9f44 và cấu hình/hash được ghim trong notebook best. Nếu report JSON không có trong repo, phải khôi phục manifest bằng notebook best và đối chiếu với ZIP có SHA trên; không tự dựng lại hash từ tên file.
 
-1. Không lặp lại cùng phép fit trên cùng mạch. Lưu các gap không thể biểu diễn, collision witnesses và đoạn pressure chưa phủ vào log.
-2. Chuyển sang **chemistry loader synthesis** trên đúng NPZ/15 loader v60: chọn batch 0–1 làm pilot, tìm cách phân hoạch bit địa chỉ và tái tổng hợp đa đầu ra; tính cả forward/reverse, HMR phase, cleanup và resource toàn block. Không lặp lại gauge rotation 3–6 cột đã không giảm Lambda.
-3. Chỉ mở lại DQI khi có template hoặc phân rã mới ngoài 400 họ đã screen; không quét lại cùng family tensor đã thất bại.
+**Lưu ý chemistry:** report portfolio 150k giữ nguyên chemistry team-v60 do receipt upstream cho cùng cost; report không chạy verifier chemistry mới. Cost/resource chemistry được kế thừa từ lượt v60 đã xác minh. Khi tạo candidate chemistry, phải chạy verifier mới trên candidate. Nếu cần tái lập baseline chemistry, chỉ tái sử dụng receipt cũ khi toàn bộ 16 member chemistry và phiên bản verifier khớp SHA; nếu không, chạy baseline verifier lại.
 
-Mỗi lượt chỉ đổi một task, giữ manifest 17 thành phần còn lại, đo verifier với đúng salt và tính lại GM default/alternate. Không dùng ước lượng local hoặc điểm public của upstream thay cho verifier của candidate cuối.
+### 1.2. Resource chemistry hiện có
 
-[Nhật ký thử nghiệm và best hiện tại](EXPERIMENT_LOG.md) là nguồn sự thật cho trạng thái đã chạy; phần bên dưới là kế hoạch lịch sử tại mốc 28.23498.
+Các giá trị dưới đây được ghi trong log verifier v60 và được dùng lại trong portfolio 28.24094 vì chemistry không thay đổi:
+
+| Đại lượng | Baseline |
+|---|---:|
+| ANGLE loaders | 15 |
+| Q toàn block | 427 |
+| Toffoli toàn block | 14,706 |
+| Toffoli mỗi pass ANGLE, tổng trên các loader | 4,022 |
+| ANGLE forward + reverse | 8,044 |
+| Toffoli còn lại ngoài ANGLE | 6,662 |
+| Số shot chemistry | 78,080 |
+| Cost | 294,642,169.51167506 |
+| Lambda effective suy ra từ cost / (T × Q) | 46.92156262935823 |
+
+**Không được hiểu nhầm 4,022 là Toffoli của từng loader.** Đây là số Toffoli mỗi pass ANGLE được ghi cho hệ loader; tổng block có 14,706 Toffoli. Mỗi ANGLE circuit chịu giới hạn 128 qubit. Log cũ đã kiểm tra 15 loader trên 1,220 địa chỉ và theo dõi interface, HMR phase, selection và cleanup. Notebook audit mới phải tái lập kiểm tra này trên đúng artifact 28.24094 trước khi thay đổi.
+
+NPZ chemistry v60 có SHA256 được ghi trong manifest best là **6ef06081cb9c5752ee7235c86d480ddfc5db027f01e5d5d66a544dbda85d1958**. Không ghép loader từ factorization/bảng góc khác chỉ vì số CCX thấp hơn; các loader prvsiyan đã từng trượt interface khi ghép vào bảng góc v60.
+
+### 1.3. Mục tiêu định lượng 30+
+
+Công thức điểm:
+
+\[
+GM=\left(\prod_{t\in\{inv,dqi,chem\}}\frac{C_t^{ref}}{C_t}\right)^{1/3}
+\]
+
+Từ GM hiện tại 28.240963175903506 đến 30, tích ba tỷ lệ cost mới/cũ phải không vượt:
+
+\[
+\left(\frac{28.240963175903506}{30}\right)^3
+=0.8342087664448359
+\]
+
+Hệ quả:
+- Nếu chỉ một task cải thiện, task đó cần giảm cost ít nhất **16.5791%**.
+- Nếu cả ba task giảm cùng tỷ lệ, mỗi task cần giảm cost khoảng **5.8635%**.
+- Mọi kịch bản phối hợp phải tính từ cost verifier thực tế, không cộng phần trăm GM tuyến tính.
+
+| Kịch bản chỉ thay một task | Cost hiện tại | Cost tối đa để GM đạt 30 |
+|---|---:|---:|
+| Invsqrt | 74,361.66973599327 | **62,033.15678124123** |
+| DQI | 345,118,737,157.6359 | **287,901,076,001.271** |
+| Chemistry | 294,642,169.51167506 | **245,793,080.77096468** |
+
+Các con số trên là ngưỡng toán học nếu hai task còn lại giữ nguyên. Đây không phải dự báo rằng từng task có thể đạt ngưỡng đó.
+
+---
+
+## 2. Quy chuẩn bắt buộc cho mọi notebook mới
+
+### 2.1. Baseline và manifest
+
+Mỗi notebook phải:
+1. Nạp đúng portfolio 28.24094 từ Kaggle Notebook Output hoặc private dataset/ZIP.
+2. Xác nhận SHA256 ZIP nếu dùng đúng ZIP đã lưu.
+3. Kiểm tra đủ 18 member và SHA256 từng member trước khi chạy.
+4. Ghi rõ SHA256 artifact được thay; không lấy file chỉ vì tên trùng.
+5. Khóa manifest của các task không được nghiên cứu.
+6. Nếu task chemistry thay đổi, theo dõi đủ 16 member: 15 ANGLE KMB + submission.npz.
+7. Không lấy baseline 28.09486, v60 28.23498 hoặc upstream public khác làm baseline mặc định.
+
+Baseline task hashes:
+- Invsqrt: **acc7b9c86b4f65c0204194779a85d2c6b6631538316ffab2091c416a178f60a0**.
+- DQI: **f6b555a64f5924254bb8478c7f95179f49aa1383434c2e8e9b692cde1c44c76b**.
+- Chemistry: 16 member từ manifest v60 được ghim trong notebook best / report portfolio. Không thay bằng manifest v60 lịch sử nếu SHA không khớp.
+
+### 2.2. Tách bốn mức bằng chứng
+
+Mọi report phải phân biệt:
+1. **screened:** mô hình hoặc phân tích tĩnh cho thấy có tiềm năng.
+2. **equivalence_pass:** candidate khớp logic/phase/interface trong kiểm tra độc lập.
+3. **official_verified:** official verifier chạy trên đúng bytes candidate và PASS đủ shots/salt.
+4. **submitted_public:** người dùng đã nộp và có public score xác nhận.
+
+Không đặt trạng thái verified_improvement chỉ dựa vào projected GM hoặc local model. Không ghi public score nếu chưa có xác nhận/bằng chứng leaderboard.
+
+### 2.3. Cổng chấp nhận candidate
+
+Candidate chỉ được nhận khi đồng thời:
+- Không đổi member ngoài task đang thử.
+- Kích thước/format KMB và NPZ hợp lệ.
+- Tất cả kiểm tra logic, phase, uncompute, register restoration và scratch cleanliness PASS.
+- Official verifier PASS trên đúng bytes cuối.
+- Cost task thấp hơn baseline ở salt mặc định.
+- Với salt phụ, không có cost/error regression so với baseline tương ứng. Đối với DQI, lỗi value/phase phải không tệ hơn baseline ở từng salt; ưu tiên 0/0.
+- Tính lại GM bằng cost verifier, không dùng ước lượng.
+- ZIP có đúng 18 member, tên chính xác /kaggle/working/submission.zip, hash từng member khớp report.
+- Giữ attribution, license và NOTICE của mọi nguồn kế thừa.
+
+Nếu candidate không qua cổng, giữ nguyên baseline và ghi lý do cụ thể; không đóng gói candidate chưa xác minh thành submission cải thiện.
+
+### 2.4. Report JSON chuẩn
+
+Mỗi notebook xuất report JSON trong /kaggle/working/ với tối thiểu:
+- schema_version, run_id, notebook_name, notebook_version, created_at.
+- baseline_public_score, baseline_run_id, baseline_zip_sha256, baseline_manifest.
+- task, baseline_task_sha256, candidate_task_sha256.
+- input_sources, input_versions, source_licenses, source_notice_paths.
+- search_config, random_seed, search_seconds, candidate_count.
+- screen_status, equivalence_status, official_verifier_status.
+- cost_by_salt, qubits_by_salt, toffoli_by_salt, errors_by_salt, verified_shots_by_salt.
+- baseline_cost_by_salt, cost_reduction_by_salt.
+- gm_default, gm_alternate, decision, fallback_reason.
+- submission_zip_sha256, member_manifest, timings, warnings.
+
+Nếu chưa có trường, ghi null hoặc not_run; không điền giá trị dự phóng vào trường kết quả thực.
+
+### 2.5. Cấu trúc cell khuyến nghị
+
+Notebook triển khai nên giữ thứ tự ổn định:
+1. Markdown: mục tiêu, baseline, giả thuyết, điều kiện dừng.
+2. Config: input paths, SHA pins, seed, search budget, verifier timeout.
+3. Runtime/preflight: Python, kickmix, verifier versions và official hashes.
+4. Load baseline: unpack, validate 18 member.
+5. Audit/anatomy: parse KMB, NPZ, interface và resource.
+6. Candidate generation: deterministic, log từng candidate.
+7. Correctness: equivalence, phase, measurement, cleanup.
+8. Static resource screen: loại candidate không thể cải thiện.
+9. Official verifier: chỉ chạy candidate đủ điều kiện.
+10. Portfolio assembly: giữ nguyên member ngoài task.
+11. Final validation: 18 member, ZIP SHA, manifest, report.
+12. Markdown kết luận: điều đã chứng minh, chưa chứng minh, bước kế tiếp.
+
+Không để notebook im lặng khi search hết thời gian, exception hoặc fallback. Report phải thể hiện rõ lý do.
+
+---
+
+## 3. Track A — Chemistry ANGLE/QROM loader
+
+**Ưu tiên triển khai đầu tiên.** Chemistry là task duy nhất trong portfolio 28.24094 được giữ nguyên từ v60; vì vậy đây là nơi còn khoảng trống nghiên cứu rõ ràng. Tuy nhiên, các phép rewrite cục bộ đã thử không có CCX reduction. Hướng mới phải thay đổi cách tổng hợp lookup, chia sẻ biểu thức hoặc cấu trúc QROM, không lặp lại cùng phép affine rewrite.
+
+### A0. Notebook audit — qcc-150k-chemistry-structure-audit.ipynb
+
+**Mục tiêu:** hiểu chính xác 15 ANGLE KMB và NPZ của baseline hiện tại trước khi thiết kế compiler.
+
+**Input bắt buộc:**
+- Portfolio 28.24094 đúng manifest.
+- Official competition data và verifier.
+- 16 chemistry members đúng SHA.
+
+**Các bước phải triển khai:**
+
+1. Đọc NPZ an toàn; ghi shape, dtype, byte order và checksum của U, W, H2_I, H1_I, Hsym_lower, tree_edges.
+2. Suy ra chính xác factorization dimensions (R/B/C), precision word width, số angle và cấu trúc cây từ artifact. Không hardcode C44/C43 hoặc dimensions từ notebook cũ.
+3. Parse từng KMB loader:
+   - header, qubit count, classical bit count, operation count;
+   - histogram X/CX/CCX/CCZ/CSWAP/HMR/ROT/Z_POW và các instruction được phép;
+   - conditional depth, PUSH/POP balance, bit feedback;
+   - selection register và word output registers;
+   - qubit/bit ID lớn nhất, peak declared width;
+   - vị trí HMR, phase repayment, cleanup và scratch restoration.
+4. Tạo bảng 15 loader: SHA, qubit, op count, từng loại cổng đắt, số địa chỉ, output words, số CCX.
+5. Xác định mapping giữa loader, batch angle, word table và Givens tree. Chỉ ghi J và K sau khi chứng minh từ interface và NPZ.
+6. Kiểm tra loader trên toàn bộ miền địa chỉ hợp lệ; dùng 1,220 địa chỉ như mốc đối chiếu từ kiểm tra v60 trước đây, nhưng official interface/verifier là chuẩn nếu domain thực tế khác.
+7. Với mỗi địa chỉ, kiểm tra cả forward và reverse; kiểm tra word đầu vào, output word, phase do HMR, classical feedback và trạng thái ancilla sau uncompute.
+8. Chạy hoặc đối chiếu official chemistry verifier và resource report. Xác nhận T=14,706, Q=427, cost=294,642,169.51167506 trên đúng manifest. Nếu baseline receipt cũ có đủ SHA và version, có thể dùng để đối chiếu; nếu không, chạy lại baseline.
+9. Lưu chemistry_audit.json, các bảng CSV/JSON per-loader và fingerprint từng KMB.
+
+**Điều kiện hoàn tất A0:**
+- 16/16 member đúng SHA.
+- 15/15 loader parse thành công.
+- Interface và mapping angle/word được xác định.
+- Tái lập resource baseline hoặc chỉ rõ khác biệt với receipt cũ.
+- Có ranking loader theo Toffoli, qubit và phần trăm đóng góp vào T toàn block.
+
+**Không được:** sửa loader trong A0; không suy ra J từ 75/15 rồi dùng ngay làm cấu hình compiler.
+
+### A1. Notebook synthesis — qcc-150k-chemistry-qrom-synthesis.ipynb
+
+**Mục tiêu:** tìm compiler QROM/lookup tốt hơn trên đúng bảng góc và interface của A0.
+
+**Nguyên tắc:** bắt đầu từ một hoặc hai loader có cost lớn nhất theo report A0, không mặc định loader 0/1 là nơi tốt nhất. Giữ NPZ, factorization và các loader còn lại không đổi trong pilot đầu tiên.
+
+**Các họ phương pháp cần triển khai độc lập:**
+
+1. **Multi-output Boolean synthesis**
+   - Biểu diễn từng output bit theo address bằng ANF/ESOP hoặc truth table.
+   - Tìm common monomial/product dùng chung giữa nhiều output bit.
+   - Tối ưu số phép AND/CCX thực thi, không chỉ số literal hoặc CNOT.
+   - Giữ đúng linear terms và constant terms.
+
+2. **Address decomposition**
+   - Shannon decomposition theo các nhóm bit selection.
+   - Phân hoạch address thành high/low bits.
+   - Chia bảng thành subtable có common structure.
+   - Đo chi phí mux/controlled update và số ancilla cần thiết.
+
+3. **Decision diagram / Gray-code ordering**
+   - Sắp xếp address theo Gray code hoặc cấu trúc tương đương.
+   - Tìm output word delta có thể update bằng XOR/linear network.
+   - Chỉ nhận nếu tổng CCX-equivalent giảm sau cả forward/reverse và cleanup.
+
+4. **Shared-product / common-subexpression compiler**
+   - Tìm AND terms có thể tái sử dụng giữa nhiều output.
+   - Lập lịch lifetime để tránh tăng Q quá mức.
+   - Không giả định một product dùng chung luôn rẻ hơn recompute.
+
+5. **Ancilla-aware synthesis**
+   - Thử clean ancilla, dirty ancilla và measurement-based uncomputation.
+   - Với dirty ancilla, chứng minh borrowed wire được phục hồi đúng.
+   - Với HMR, phải theo dõi measurement branch và phase correction; không chỉ kiểm tra basis output.
+
+6. **Batch-size / J sweep có điều kiện**
+   - Audit A0 phải xác định J thực tế, số word mỗi loader, selection width và persistent qubits.
+   - Nếu verifier cho phép thay đổi grouping, sinh các J khả thi theo interface thực và giới hạn 128 qubit.
+   - Nếu mỗi loader mang J word độ rộng brot, tính persistent word qubits từ J × brot; temporary qubits phải đo từ circuit thực.
+   - Chỉ dùng K = ceil(75/J) khi chứng minh mỗi loader thực sự chứa J trong tổng 75 Givens angles và format/verifier cho phép grouping đó.
+   - Không dùng trước bảng GM dự phóng J=6–10; phải xây lại T/Q từ compiler và official resource model.
+
+**Candidate screening:**
+- Tương đương chính xác trên mọi address hợp lệ.
+- Forward + reverse đúng; word registers giữ đúng contract.
+- HMR/phase và conditional stack khớp.
+- Mỗi ANGLE circuit không quá 128 qubit.
+- Tính cả số Toffoli của tất cả 15 loader, cả hai chiều, state preparation và Givens rotations.
+- Tính Q toàn block theo official verifier; không cộng nhầm qubit của 15 loader hoặc dùng peak-live thay cho định nghĩa Q chính thức.
+- Không coi CNOT reduction là cải thiện nếu T/Q/cost không đổi.
+
+**Official verification:**
+- Chemistry có 78,080 shots mỗi lượt.
+- Chạy salt rỗng và notebook-verification theo quy trình baseline.
+- Candidate phải giảm cost ở salt rỗng và không regression ở salt phụ.
+- Chỉ khi verifier PASS mới ghép vào portfolio 28.24094.
+
+**Ngưỡng mục tiêu:**
+- Chemistry-only để GM chạm 30: cost ≤245,793,080.77096468.
+- Mọi mục tiêu nhỏ hơn phải tính GM theo cost thực; cải thiện 2–5% chemistry vẫn có ích nhưng chưa đủ một mình để đạt 30.
+- Candidate có thể được giữ nếu giảm cost có ý nghĩa dù chưa đạt 16.58%, miễn không tăng rủi ro và có đường ghép với task khác.
+
+**Điều kiện dừng A1:**
+- Dừng một họ synthesis nếu chỉ giảm CNOT, không giảm CCX-equivalent, Q hoặc official cost sau hai cấu hình độc lập.
+- Dừng candidate nếu equivalence/phase fail.
+- Không chạy full verifier cho candidate có resource screen tệ hơn baseline.
+- Nếu không có candidate sau search budget đã cấu hình, lưu best near-miss và lý do; không xuất ZIP cải thiện.
+
+### A2. Notebook refit có điều kiện — qcc-150k-chemistry-factorization-refit.ipynb
+
+Chỉ triển khai khi A0/A1 đã hoàn thành và cho thấy giới hạn nằm ở factorization/quantization chứ không chỉ ở loader compiler.
+
+**Mục tiêu:** đồng tối ưu factorization, quantization và cost toàn block. Không lặp lại:
+- P2A refit W/H2_I trên baseline 28.09486 chỉ tăng GM local khoảng 2.13×10⁻⁸.
+- Gauge rotations 3,315 phép thử không cải thiện Lambda có ý nghĩa.
+- P3A C44→C43/C42 chưa có report tái lập và người dùng báo điểm không đổi.
+
+**Thiết kế:**
+1. Load NPZ baseline đúng SHA; suy ra R/B/C từ arrays.
+2. Dùng official math functions để tính error_1, error_2, Lambda, E_gap và lambda effective.
+3. Xây objective có quantization-aware forward pass. Không tối ưu Lambda độc lập nếu T/Q tăng hoặc error sau rounding vượt ngưỡng.
+4. Tạo multi-seed refit trên W/H2_I và factorization components; mỗi seed ghi đầy đủ objective, constraint và checkpoint.
+5. Thử rank/shape reduction chỉ khi tính được trade-off của ANGLE lookup, QROM batch count, persistent qubits và shared temporary workspace.
+6. Mỗi checkpoint phải được quantize theo đúng word width, tái tạo angle words, sinh lại tất cả loader phù hợp và kiểm tra pairing loader–word table.
+7. Kiểm tra official thresholds: error_1 ≤20 mHa, error_2 ≤20 mHa, Lambda >49.0, E_gap >3.914898; mỗi ANGLE circuit ≤128 qubit. Dùng strict inequality đúng theo verifier.
+8. Tính T_total/Q_total/lambda_eff bằng official functions rồi mới chọn candidate.
+
+**Không được:** thay NPZ nhưng giữ loader từ factorization cũ; giảm brot bằng shift/naive rounding rồi giả định error còn hợp lệ; lấy projected Lambda thay official cost.
+
+---
+
+## 4. Track B — DQI decoder
+
+DQI có trọng số qubit bình phương:
+
+\[
+Cost_{DQI}=R(\epsilon_+)Q^2T
+\]
+
+Đây là lý do cần đồng thời quan tâm Q, T và failure rate. DQI hiện tại là artifact manwithacat-150k SHA f6b555..., 890Q, không phải DQI v60 SHA 4471....
+
+### B0. Notebook audit — qcc-150k-dqi-anatomy.ipynb
+
+**Mục tiêu:** phân tích đúng DQI của portfolio 28.24094.
+
+Các bước:
+1. Nạp đúng baseline ZIP/manifest và kiểm SHA DQI.
+2. Parse KMB: Q, classical bits, op count, CCX/CCZ/CSWAP, HMR, controlled regions, measurement feedback, maximum IDs.
+3. Xác định 840 syndrome qubit bắt buộc và workspace thực tế; không giả định mọi 50 qubit còn lại có thể xóa.
+4. Tạo opcode/stage profile. Nếu không có generator/source tương ứng, dùng subtractive attribution hoặc fingerprint subcircuit, ghi rõ giới hạn phương pháp.
+5. So sánh fingerprint kernel với DQI v60 và artifact public đã nghiên cứu. Chỉ tái sử dụng chứng minh cũ nếu bytes/subcircuit mapping thực sự trùng.
+6. Kiểm tra tính thuận/nghịch, syndrome restoration, scratch cleanliness và phase.
+7. Tái lập baseline cost: 345,118,737,157.6359 ở salt rỗng và 346,703,820,210.0891 ở notebook-verification; 102,400 shots mỗi salt.
+8. Ghi value/phase errors tương ứng 0/0 và 1/0.
+
+**Output:** dqi_150k_anatomy.json, dqi_150k_profile.csv, subcircuit fingerprints và baseline receipts.
+
+### B1. Hoàn tất tensor/kernel search — qcc-150k-dqi-tensor-search.ipynb
+
+Notebook v60 hiện có qcc-v60-dqi-tensor-night.ipynb smoke test 32/400 họ trong khoảng 40 giây, chưa tìm thấy template giảm CCX. Input của nó là DQI v60, không phải current 150k. Do đó:
+
+1. So SHA/fingerprint kernel trong dqi_kernel.json với current DQI.
+2. Nếu không khớp, tái trích kernel từ current DQI; không splice template v60 vào current DQI.
+3. Nếu khớp chính xác và phép chứng minh còn hợp lệ, tiếp tục full 400/400 family search; log progress, seed, best rank và số candidate đã loại.
+4. Với từng candidate, chứng minh đủ tất cả output Boolean, linear terms, constants, phase và inverse splice.
+5. Chỉ nhận candidate giảm CCX hoặc Q/cost. Giảm CNOT đơn thuần được lưu như compiler improvement, không phải score improvement.
+6. Benchmark trên một occurrence trước, sau đó đếm số occurrence thực sự khớp và ước lượng saving toàn decoder.
+7. Không lặp lại phép đổi cơ sở tuyến tính trên hai đầu vào/đầu ra nếu rank invariant đã loại họ 40/41 CCX cũ. Muốn mở lại phải có decomposition family khác, không chỉ permutation/relabel.
+
+**Điều kiện chuyển hướng:** nếu full search không tìm được candidate có saving toàn decoder đủ lớn, đóng nhánh tensor hiện tại và chuyển sang B2.
+
+### B2. Nghiên cứu decoder algorithm — qcc-150k-dqi-divsteps-prototype.ipynb
+
+Đây là nhánh có khả năng tạo khác biệt kiến trúc, nhưng phải qua classical prototype trước khi sinh KMB.
+
+**Giả thuyết nghiên cứu:**
+- Thay synchronized Extended Euclidean Algorithm bằng fixed-step polynomial divsteps/Bernstein–Yang-style update để tránh thực hiện mọi sub-step không hoạt động.
+- Nghiên cứu polynomial half-GCD/divide-and-conquer nếu số phép nhân đa thức tổng thể giảm sau khi tính chi phí reversible.
+- Tối ưu cách lưu lịch sử branch/degree/discrepancy để phép tính đảo ngược không làm Q tăng quá nhiều.
+- Tối ưu GF(2^12) multiplication/inversion chỉ khi tìm được rank hoặc circuit construction tốt hơn artifact hiện tại; không mặc định tower-field implementation mới sẽ thắng.
+
+**Các pha triển khai:**
+1. Classical reference: xây decoder cổ điển độc lập, kiểm tra RS(4095,4025), tối đa 35 symbol errors và edge cases.
+2. Fixed schedule: chứng minh số bước và invariant của divsteps; xác định state cần giữ để mỗi bước khả nghịch.
+3. Reversibility proof: chỉ rõ branch bits, degree, discrepancy, quotient và thông tin cần uncompute.
+4. Cost model: ước lượng số phép nhân GF, controlled multiply, inverse, swap, workspace và lịch sử.
+5. Circuit prototype: biên dịch một bước hoặc một block nhỏ sang KMB; test forward/inverse.
+6. Full decoder: chỉ xây khi cost model dự báo tốt hơn current DQI.
+7. Official verification: 102,400 shots mỗi salt; lỗi value/phase không tệ hơn baseline ở từng salt.
+
+**Mốc toán học để phân bổ công sức:**
+- Q hiện tại 890, trong đó 840 syndrome qubit là input bắt buộc; workspace danh nghĩa là 50 qubit.
+- Nếu chỉ giảm Q từ 890 về 840, cost Q² giảm tối đa khoảng 10.92%, vẫn không đủ mức 16.58% cần nếu chỉ DQI đưa GM lên 30.
+- Nếu đạt Q=840 và R không đổi, T vẫn cần giảm thêm khoảng 6.35% để DQI một mình đủ đưa GM lên 30.
+- Đây là lower-bound planning estimate; verifier mới quyết định Q/T/R thật.
+
+### B3. Acceptance cho DQI
+
+- Chạy đúng 102,400 shots trên salt rỗng và notebook-verification.
+- Candidate errors không vượt baseline theo từng loại; không đánh đổi phase error để giảm value error.
+- Cost giảm ở salt rỗng và không tăng ở salt phụ.
+- Ghi Q, static/mean Toffoli, R, value errors, phase errors, seed/salt và circuit SHA.
+- Chỉ thay DQI member trong portfolio; không thay Invsqrt/chemistry trong cùng notebook.
+- Nếu candidate có lợi ích chỉ ở một salt hoặc failure rate tăng, không tự chọn bằng GM default; giữ baseline và phân tích thêm.
+
+---
+
+## 5. Track C — Invsqrt
+
+Current artifact: SHA **acc7b9c86b4f65c0204194779a85d2c6b6631538316ffab2091c416a178f60a0**, 44Q, cost 74,361.66973599327.
+
+### C0. Đóng nhánh 43Q cũ
+
+Notebook [qcc-150k-invsqrt43-frontier.ipynb](notebooks/experiments/qcc-150k-invsqrt43-frontier.ipynb) đã kiểm:
+- 2,932/2,932 gaps.
+- 335 full-domain cut fits chồng lấn vùng focus.
+- Relaxed MILP lower bound ít nhất 107 CCX so với ngân sách 20.
+- Greedy/partial allocation không tạo candidate 43Q; partial circuit vẫn 44Q.
+- Full-domain replay PASS chỉ cho partial 44Q, không phải 43Q candidate.
+- Không có official candidate verifier receipt; ZIP đầu ra là baseline fallback.
+
+**Quyết định:** không tăng MAX_GAPS và không lặp lại cùng affine/quadratic pebbling search. Kết quả này chỉ đóng family search/budget đã thử, không chứng minh mọi cách đạt 43Q là bất khả thi.
+
+### C1. Notebook phân tích hiện tại — qcc-150k-invsqrt-anatomy.ipynb
+
+1. Nạp đúng SHA hiện tại; parse KMB và xác nhận 44Q.
+2. Lấy official verifier receipt để ghi worst error/tolerance, phase margin, rotation count, Toffoli-equivalent và số shots.
+3. Không dùng worst-error 0.9994556025 của Invsqrt v60 cũ làm số liệu của artifact manwithacat-150k nếu chưa đo lại.
+4. Profile arithmetic stages, multiplication widths, truncation points, table lookup, normalize/denormalize, phase and uncompute.
+5. Lập bảng cost contribution từng stage; tách CCX, CCZ, CSWAP, T/rotation cost.
+
+### C2. Classical approximation research — qcc-150k-invsqrt-minimax-design.ipynb
+
+**Mục tiêu:** tìm representation khác, không phải surgery trên cùng circuit.
+
+Các hướng:
+- Piecewise minimax approximation với partition không đều.
+- Joint optimization số interval, polynomial degree, coefficient precision và truncation.
+- Fixed-point arithmetic với bit-width khác nhau theo từng intermediate.
+- Exact integer rounding/interval arithmetic để chứng minh phase error.
+- So sánh polynomial, rational approximation hoặc range-reduction nếu có reversible implementation khả thi.
+
+**Bắt buộc:**
+- Miền x = 1..3,133,452.
+- Tolerance phase đúng theo verifier: 2^-24 / sqrt(x) turns.
+- Kiểm toàn miền bằng exact/high-precision integer model; không chỉ random sample.
+- Ghi worst-case x, signed error, normalized error/tolerance và margin.
+- Tính cost mô hình cho Q × C, với C theo đúng Toffoli/T/rotation pricing.
+
+### C3. Circuit compiler — qcc-150k-invsqrt-compiler.ipynb
+
+Chỉ triển khai nếu C2 tìm được approximation có lợi ích dự kiến đủ lớn.
+
+- Sinh KMB từ model đã chọn.
+- Bảo đảm input x được phục hồi, scratch về 0 và phase đúng.
+- Kiểm tra mọi input trên classical exact model trước official verifier.
+- Đo Q theo số qubit declared của circuit, không dùng peak-live thay thế.
+- Official verifier: 200,540,928 shots theo contract.
+- Candidate phải có cost <74,361.66973599327 và không gây regression khi ghép portfolio.
+
+**Mốc nếu Invsqrt là task duy nhất đưa GM lên 30:** cost ≤62,033.15678124123. Nếu giữ 44Q, C phải giảm từ khoảng 1,690.038 xuống ≤1,409.844 Toffoli-equivalent/shot. Nếu đạt 43Q, C tối đa khoảng 1,442.632. Đây là ngưỡng planning, không phải lời hứa khả thi.
+
+---
+
+## 6. Track D — Portfolio integration và final verification
+
+Notebook tích hợp dự kiến: qcc-150k-portfolio-integration.ipynb.
+
+**Input:**
+- Baseline ZIP/manifest 28.24094.
+- Một hoặc nhiều candidate đã có official task receipt.
+- Report của từng branch.
+
+**Quy trình:**
+1. Xác minh baseline 18 member.
+2. Với từng candidate, xác minh parent baseline SHA, task member SHA và report source.
+3. Chỉ nhận candidate có official_verified=true.
+4. Ghép từng task vào baseline. Chemistry thay đúng 16 member chemistry; DQI thay dqi.kmb; Invsqrt thay invsqrt.kmb.
+5. Kiểm tra mọi member ngoài task không đổi SHA.
+6. Tạo ZIP đúng 18 member và đúng path /kaggle/working/submission.zip.
+7. Chạy official verifier trên portfolio cuối cho cả ba task theo shot counts:
+   - Invsqrt: 200,540,928.
+   - DQI: 102,400 cho mỗi salt đã chọn.
+   - Chemistry: 78,080 cho mỗi salt đã chọn.
+8. Tính GM từ cost thực của cùng portfolio; tính default và alternate riêng.
+9. Kiểm tra license/NOTICE/provenance.
+10. Ghi ZIP SHA256, manifest, report và kết luận. Không tự cập nhật best public nếu chưa có xác nhận nộp.
+
+Nếu hai candidate được phát triển độc lập, không ghép ngay dựa trên GM riêng. Ghép lần lượt, chạy lại portfolio verification sau mỗi lần ghép để phát hiện tương tác, mismatch hoặc regression.
+
+---
+
+## 7. Thứ tự triển khai và phụ thuộc notebook
+
+| Thứ tự | Notebook | Phụ thuộc | Kết quả bắt buộc |
+|---|---|---|---|
+| 1 | qcc-150k-chemistry-structure-audit.ipynb | Baseline 28.24094 + competition data | chemistry_audit.json, 15-loader profile, interface/J/K/word mapping |
+| 2 | qcc-150k-chemistry-qrom-synthesis.ipynb | A0 PASS | Candidate loader/QROM + equivalence report + official chemistry receipts |
+| 3 | qcc-150k-dqi-anatomy.ipynb | Baseline 28.24094 | Current DQI profile/fingerprints and baseline receipts |
+| 4 | qcc-150k-dqi-tensor-search.ipynb | B0; only reuse exact kernel proofs | Full search progress and candidate or explicit no-candidate |
+| 5 | qcc-150k-dqi-divsteps-prototype.ipynb | B0; can run independently of B1 | Classical correctness + reversible cost model + small KMB prototype |
+| 6 | qcc-150k-invsqrt-anatomy.ipynb | Baseline 28.24094 | Current artifact profile and official error margins |
+| 7 | qcc-150k-invsqrt-minimax-design.ipynb | C1 | Exact full-domain approximation and cost screen |
+| 8 | qcc-150k-invsqrt-compiler.ipynb | C2 passes cost gate | KMB candidate + official invsqrt receipt |
+| 9 | qcc-150k-chemistry-factorization-refit.ipynb | A0/A1 results show factorization bottleneck | Quantization-aware NPZ/loaders + official chemistry receipt |
+| 10 | qcc-150k-portfolio-integration.ipynb | At least one verified candidate | Full portfolio ZIP, all receipts, GM and manifest |
+
+**Ưu tiên thực thi:** làm A0 trước; sau khi A0 xác định interface, có thể chạy B0/C1 song song. A1 chỉ bắt đầu sau A0. B1 chỉ bắt đầu sau khi chứng minh tensor/kernel mapping đúng current DQI. C2 chỉ bắt đầu sau C1.
+
+---
+
+## 8. Decision gates — quyết định tiếp tục hay dừng
+
+### Chemistry
+- A0 không parse được hoặc không xác định được pairing: dừng synthesis, sửa audit trước.
+- Candidate chỉ giảm CNOT: không chạy full verifier.
+- Candidate giảm loader CCX nhưng tăng Q_total hoặc không giảm official T/Q: loại.
+- Candidate không tái tạo đúng word/phase: loại.
+- Candidate PASS cả salts và cost giảm: lưu làm chemistry candidate.
+- A1 không có candidate: chuyển A2 chỉ khi có giả thuyết factorization mới; không lặp gauge/P2A cũ.
+
+### DQI
+- Kernel fingerprint khác current: không dùng template v60.
+- Tensor search 400/400 không giảm cost-relevant gates: đóng family này.
+- Divsteps classical prototype sai: dừng trước KMB.
+- Reversible history làm Q tăng đến mức cost xấu: đổi thuật toán/schedule trước khi build full decoder.
+- Candidate phải có errors no worse ở từng salt.
+
+### Invsqrt
+- Không có approximation giảm error/cost trong full domain: không build KMB.
+- Cost model không thể tiếp cận mục tiêu theo phân bổ GM hiện tại: chuyển công sức sang DQI/chemistry.
+- Không lặp lại 43Q affine/quadratic pilot với cùng representation.
+
+### Portfolio
+- Chỉ official_verified mới được đưa vào integration.
+- Chỉ full portfolio verifier PASS mới được tạo bản nộp cuối.
+- Chỉ người dùng xác nhận public score mới cập nhật best public.
+
+---
+
+## 9. Yêu cầu cập nhật nhật ký và bàn giao agent
+
+Sau mỗi notebook run, cập nhật [EXPERIMENT_LOG.md](EXPERIMENT_LOG.md) trong cùng thay đổi:
+- ngày, notebook path, Git blob/version, Kaggle run ID;
+- baseline run và baseline ZIP SHA;
+- input datasets/versions và SHA;
+- task, candidate SHA, parent SHA;
+- seed/search budget, số candidate đã screen;
+- equivalence result và phản ví dụ;
+- official verifier status, shots, salt, cost, Q/T/errors;
+- default/alternate GM, ZIP SHA và manifest;
+- public score chỉ khi đã nộp và có xác nhận;
+- kết luận: accepted / rejected / no candidate / verifier failed / fallback.
+
+Mọi agent mới phải đọc toàn bộ EXPERIMENT_LOG.md, sau đó đọc kế hoạch này và notebook best trước khi sửa code. Nếu plan khác với log mới, log và bằng chứng verifier thắng; cập nhật plan trước khi triển khai tiếp.
+
+---
+
+## 10. Trạng thái hiện tại và bước làm ngay
+
+- Best public: **28.24094**.
+- Best local receipt GM default: **28.240963175903506**.
+- Target: **30+**.
+- Invsqrt 43Q affine/quadratic: **đã đóng family search**, không có candidate.
+- DQI tensor v60: **chỉ smoke 32/400**, không áp dụng mặc định cho DQI 150k.
+- P1B/P3A: **baseline cũ hoặc thiếu report**, không dùng làm kết quả trên baseline mới.
+- Chemistry QROM synthesis: **chưa triển khai trên current 28.24094**.
+- DQI current anatomy/divsteps: **chưa triển khai trên current 28.24094**.
+- Invsqrt minimax redesign: **chưa triển khai trên current 28.24094**.
+
+**Bước đầu tiên duy nhất cần làm:** tạo qcc-150k-chemistry-structure-audit.ipynb. Chưa tạo QROM J-sweep hoặc candidate compiler trước khi audit xác định đúng 15 loader, mapping word/angle, J/K, register interface và cost profile. Sau A0, plan này cung cấp đủ tiêu chí để triển khai A1 mà không phải đoán cấu trúc circuit.
+
+
+---
+
+# Lịch sử kế hoạch cũ — chỉ dùng để truy vết
+
+Các giả thuyết và ngưỡng trong phần này thuộc các baseline trước 28.24094. Không dùng chúng làm chỉ dẫn triển khai hiện tại nếu chưa tái xác minh trên manifest 28.24094.
 
 ## Ngân sách và thử nghiệm tại mốc 28.23498 · 19/11/2026
 
@@ -408,3 +921,4 @@ Một nhánh hoàn thành khi:
 - Notebook baseline, P2A, P2B và output người dùng đã chạy là bằng chứng thực nghiệm cho các số liệu ở trên.
 
 Tài liệu này ghi kế hoạch sau P2B. P3A đã có notebook và người dùng báo điểm không đổi; xem [nhật ký](EXPERIMENT_LOG.md) để biết trạng thái thực tế. Các nhánh P3B/P3C chưa có kết quả trong tài liệu hiện có.
+
