@@ -193,7 +193,7 @@ Không để notebook im lặng khi search hết thời gian, exception hoặc f
 
 Lượt chạy đầu cho `audit_partial` chỉ vì false negative trong cell 6: lexical sort đặt `angle_k_10.kmb` trước `angle_k_2.kmb`. Đã sửa bằng exact set + count comparison và diagnostics trong commit `a5eaf7771b8f51958950000e0af1da58584ccd14`. Người dùng đã rerun thành công ở run `chem-a0-75c6602ac4`; status thực tế hiện là `audit_structural_complete_mapping_pending`, xác nhận structural audit PASS.
 
-Notebook mặc định không chạy fresh official verifier (`RUN_OFFICIAL_VERIFIER=False); historical receipt được tái sử dụng có điều kiện vì 16 chemistry SHA và official runtime hashes khớp. R/B/C axis labels và loader-to-tree-edge/word mapping vẫn unresolved; do đó A1 vẫn bị khóa cho tới khi A0b/source analysis chứng minh mapping. ZIP archive SHA thực tế khác SHA của ZIP gốc, nhưng đây chỉ là container-byte difference: notebook đã chấp nhận exact 18-member manifest và xác minh member hashes, nên không xem đây là payload mismatch.
+Notebook mặc định không chạy fresh official verifier (`RUN_OFFICIAL_VERIFIER=False`); historical receipt được tái sử dụng có điều kiện vì 16 chemistry SHA và official runtime hashes khớp. CSV/JSON output sau rerun xác nhận 15/15 loader parse, 128 qubit, selection 11 bit, 5 word registers × 8 bit. A0b semantic mapping notebook đã được tạo nhưng chưa chạy; A1 vẫn bị khóa tới khi per-loader official replay xác nhận mapping và R/B/C axes. ZIP archive SHA khác ZIP gốc nhưng exact 18-member manifest và member hashes khớp, nên đây chỉ là container-byte difference.
 
 **Mục tiêu:** hiểu chính xác 15 ANGLE KMB và NPZ của baseline hiện tại trước khi thiết kế compiler.
 
@@ -231,7 +231,48 @@ Notebook mặc định không chạy fresh official verifier (`RUN_OFFICIAL_VERI
 
 **Không được:** sửa loader trong A0; không suy ra J từ 75/15 rồi dùng ngay làm cấu hình compiler.
 
-### A0b. Comparative audit — Maoxin123 QCC 28.24377
+### A0b. Chemistry semantic & loader-to-tree-edge mapping — qcc-150k-chemistry-semantic-mapping.ipynb
+
+**Input artifacts received 20/11/2026:**
+- `chemistry_audit.json`, SHA256 `bdec944aed81ac638c3b5863a7a3343af57d57e18ee10e68fc8f95012afdd656`.
+- `chemistry_loader_profile.csv`, SHA256 `6ca7ffe90de79a91524db64b64f269d260879caabc979bfdc7b11f5c7952db49`.
+- Source A0 run: `chem-a0-75c6602ac4`; chemistry NPZ SHA256 `6ef06081cb9c5752ee7235c86d480ddfc5db027f01e5d5d66a544dbda85d1958`.
+
+**Static facts from the uploaded CSV (not a fresh verifier run):**
+- 15/15 loader parse PASS; all loaders have 128 qubits and selection width 11.
+- Every loader has 5 output registers `word_0..word_4`, each 8 bits: therefore interface `J=5`, `brot=8`.
+- Sum static CCX=4,022; HMR=1,129; reset-R=1,129; CX=214,814; total operations=224,256.
+- Every loader has 0 embedded Z_POW angle payload and 0 INFO_TAG. This does **not** mean no angle outputs: outputs are carried by the word registers. Static CCX remains distinct from official Toffoli-equivalent cost.
+
+**Official-source contract extracted from the hash-matched A0 report:**
+- `circuits.py` defines selection addresses over `a < N + R*B`, and `word_0..word_{J-1}` registers with `brot` qubits each.
+- Official verifier uses `theta/pi = word / 2**(brot - 1)` and decodes those words against the ordered `tree_edges`.
+- Official APIs are available for `register_layout`, `recover_words_from_circuits`, `load_inputs`, `evaluate_words`, and `reconstruct_u_vectors`.
+- The pinned official source/runtime files in A0 report all match the historical v60 runtime.
+
+**Dimension derivation from the current NPZ:**
+
+| Array | Shape | Axis interpretation |
+|---|---:|---|
+| U | (8, 143, 76) | (B, R, N) |
+| W | (8, 143, 44) | (B, R, C) |
+| H2_I | (8, 44) | (B, C) |
+| Hsym_lower | (2,926,) | lower triangle for N=76 |
+| tree_edges | (75, 2) | N−1 ordered Givens edges |
+| angle_words | (1,220, 75) | address domain × edge/angle index |
+
+The official address-domain relation is consistent:
+`N + R*B = 76 + 143*8 = 1,220`.
+The angle/edge relation is also consistent:
+`N - 1 = 75 = K*J = 15*5`.
+
+**Mapping hypothesis — not yet marked PASS:** loader `k` produces the five columns `angle_words[:, 5*k:5*(k+1)]`; those columns correspond in order to `tree_edges[5*k:5*(k+1)]`. This is strongly supported by the register contract and shape arithmetic, but it must be proven by replaying each loader independently with official `recover_words_from_circuits` and exact array equality.
+
+**Notebook implemented:** [qcc-150k-chemistry-semantic-mapping.ipynb](notebooks/experiments/qcc-150k-chemistry-semantic-mapping.ipynb), latest commit `4c4ddb66b54e97a22da8a8e6334b4c6786cfb7a8`, blob SHA `99088fea2c0f33bf5dc6506fd9367cb88b2b32b0`. It pins the 16 chemistry hashes and 13 official source/runtime hashes, derives R/B/C/N and address/edge dimensions, replays each loader separately, compares exact word slices, and compares official word-evaluation metrics. It writes JSON/CSV/Markdown reports incrementally. It does not write `submission.zip` and does not run the full official chemistry verifier.
+
+**Current status:** notebook code committed and JSON structure checked; **Kaggle execution pending**. Do not mark R/B/C or loader-edge mapping verified until all 15 independent loader replays and the combined 1,220×75 table match exactly. A1 QROM synthesis remains blocked until this gate passes.
+
+### A0c. Comparative audit — Maoxin123 QCC 28.24377
 
 **Nguồn:** [qcc-28-24-4-022-toffoli-chemistry-loaders](https://www.kaggle.com/code/maoxin123/qcc-28-24-4-022-toffoli-chemistry-loaders), notebook người dùng tải lên ngày 20/11/2026 (Kaggle kernel version 371632571). Đây là portfolio tham khảo, không thay thế baseline A0 và chưa phải best public của đội.
 
@@ -252,14 +293,14 @@ Notebook mặc định không chạy fresh official verifier (`RUN_OFFICIAL_VERI
 3. It prints only a 12-character prefix of the rebuilt NPZ SHA, does not record the final submission ZIP SHA256, and does not assert the exact 18-member package manifest.
 4. It does not pin/fingerprint official verifier/runtime files in the notebook.
 
-**Next implementation: `A0b` portfolio comparison, not replacement of A0.**
+**Next implementation: `A0c` portfolio comparison, not replacement of A0.**
 - Keep A0 as the immutable read-only audit of the team's 28.24094 baseline, with corrected v60 manifest.
 - Build a separate candidate audit for the Maoxin notebook artifacts and verify default + `notebook-verification` salts using the official Python verifier APIs, full shot counts and pinned runtime hashes.
 - First test a hybrid of **Maoxin invsqrt + Maoxin DQI + our v60 chemistry**. This is the likely high-value portfolio; do not include Maoxin chemistry weights by default.
 - Verify the new DQI at both salts and compare value/phase errors against v60 (current v60 alternate salt has 1 value error, 0 phase errors). Verify Invsqrt's claimed `s1` result explicitly.
 - Separately test the Maoxin `angle_k_2` candidate with v60 NPZ weights only if the official verifier and resource report show a reason; do not combine it with the worse W/H2_I refit in the first hybrid.
 - Package only after all task receipts pass, ZIP contains exactly 18 members, every member SHA is recorded, and full ZIP SHA256 is emitted.
-- Only after A0b produces a verified candidate may the best public marker change; user submission is still required to confirm public LB.
+- Only after A0c produces a verified candidate may the best public marker change; user submission is still required to confirm public LB.
 
 ### A1. Notebook synthesis — qcc-150k-chemistry-qrom-synthesis.ipynb
 
@@ -517,25 +558,28 @@ Nếu hai candidate được phát triển độc lập, không ghép ngay dựa
 
 | Thứ tự | Notebook | Phụ thuộc | Kết quả bắt buộc |
 |---|---|---|---|
-| 1 | qcc-150k-chemistry-structure-audit.ipynb | Baseline 28.24094 + competition data | chemistry_audit.json, 15-loader profile, interface/J/K/word mapping |
-| 2 | qcc-150k-chemistry-qrom-synthesis.ipynb | A0 PASS | Candidate loader/QROM + equivalence report + official chemistry receipts |
-| 3 | qcc-150k-dqi-anatomy.ipynb | Baseline 28.24094 | Current DQI profile/fingerprints and baseline receipts |
-| 4 | qcc-150k-dqi-tensor-search.ipynb | B0; only reuse exact kernel proofs | Full search progress and candidate or explicit no-candidate |
-| 5 | qcc-150k-dqi-divsteps-prototype.ipynb | B0; can run independently of B1 | Classical correctness + reversible cost model + small KMB prototype |
-| 6 | qcc-150k-invsqrt-anatomy.ipynb | Baseline 28.24094 | Current artifact profile and official error margins |
-| 7 | qcc-150k-invsqrt-minimax-design.ipynb | C1 | Exact full-domain approximation and cost screen |
-| 8 | qcc-150k-invsqrt-compiler.ipynb | C2 passes cost gate | KMB candidate + official invsqrt receipt |
-| 9 | qcc-150k-chemistry-factorization-refit.ipynb | A0/A1 results show factorization bottleneck | Quantization-aware NPZ/loaders + official chemistry receipt |
-| 10 | qcc-150k-portfolio-integration.ipynb | At least one verified candidate | Full portfolio ZIP, all receipts, GM and manifest |
+| 1 | qcc-150k-chemistry-structure-audit.ipynb | Baseline 28.24094 + competition data | chemistry_audit.json, 15-loader profile, structural checks |
+| 2 | qcc-150k-chemistry-semantic-mapping.ipynb | A0 structural PASS + exact 16-member chemistry manifest + official runtime | R/B/C axis report, 15 independent loader replays, exact loader-to-edge mapping |
+| 3 | qcc-150k-chemistry-qrom-synthesis.ipynb | A0b semantic mapping PASS | Candidate loader/QROM + equivalence report + official chemistry receipts |
+| 4 | qcc-150k-maoxin-portfolio-comparison.ipynb (A0c) | A0 baseline + Maoxin artifacts | Dual-salt candidate receipts and exact 18-member hybrid package |
+| 5 | qcc-150k-dqi-anatomy.ipynb | Baseline 28.24094 | Current DQI profile/fingerprints and baseline receipts |
+| 6 | qcc-150k-dqi-tensor-search.ipynb | B0; only reuse exact kernel proofs | Full search progress and candidate or explicit no-candidate |
+| 7 | qcc-150k-dqi-divsteps-prototype.ipynb | B0; can run independently of B1 | Classical correctness + reversible cost model + small KMB prototype |
+| 8 | qcc-150k-invsqrt-anatomy.ipynb | Baseline 28.24094 | Current artifact profile and official error margins |
+| 9 | qcc-150k-invsqrt-minimax-design.ipynb | C1 | Exact full-domain approximation and cost screen |
+| 10 | qcc-150k-invsqrt-compiler.ipynb | C2 passes cost gate | KMB candidate + official invsqrt receipt |
+| 11 | qcc-150k-chemistry-factorization-refit.ipynb | A0/A0b/A1 results show factorization bottleneck | Quantization-aware NPZ/loaders + official chemistry receipt |
+| 12 | qcc-150k-portfolio-integration.ipynb | At least one verified candidate | Full portfolio ZIP, all receipts, GM and manifest |
 
-**Ưu tiên thực thi:** làm A0 trước; sau khi A0 xác định interface, có thể chạy B0/C1 song song. A1 chỉ bắt đầu sau A0. B1 chỉ bắt đầu sau khi chứng minh tensor/kernel mapping đúng current DQI. C2 chỉ bắt đầu sau C1.
+**Ưu tiên thực thi:** chạy A0b semantic mapping ngay sau A0; A1 chỉ bắt đầu khi A0b PASS. A0c là nhánh so sánh portfolio độc lập, không thay thế baseline và không chặn A1 nếu A0b đã chứng minh mapping. B0/C1 có thể chạy song song trên baseline 28.24094. B1 chỉ bắt đầu sau khi chứng minh tensor/kernel mapping đúng current DQI. C2 chỉ bắt đầu sau C1.
 
 ---
 
 ## 8. Decision gates — quyết định tiếp tục hay dừng
 
 ### Chemistry
-- A0 không parse được hoặc không xác định được pairing: dừng synthesis, sửa audit trước.
+- A0 không parse được: dừng synthesis, sửa audit trước.
+- A0b chưa PASS 15/15 loader replay hoặc axis/mapping check: dừng A1; không suy ra mapping từ shape arithmetic đơn thuần.
 - Candidate chỉ giảm CNOT: không chạy full verifier.
 - Candidate giảm loader CCX nhưng tăng Q_total hoặc không giảm official T/Q: loại.
 - Candidate không tái tạo đúng word/phase: loại.
@@ -587,11 +631,13 @@ Mọi agent mới phải đọc toàn bộ EXPERIMENT_LOG.md, sau đó đọc k�
 - Invsqrt 43Q affine/quadratic: **đã đóng family search**, không có candidate.
 - DQI tensor v60: **chỉ smoke 32/400**, không áp dụng mặc định cho DQI 150k.
 - P1B/P3A: **baseline cũ hoặc thiếu report**, không dùng làm kết quả trên baseline mới.
+- A0 structural audit: **PASS** trên run `chem-a0-75c6602ac4`; 16/16 chemistry hashes và 15/15 KMB loaders.
+- A0b semantic mapping: **notebook đã tạo, chưa chạy trên Kaggle**; mapping hypothesis K=15, J=5, brot=8 cần replay chính xác.
 - Chemistry QROM synthesis: **chưa triển khai trên current 28.24094**.
 - DQI current anatomy/divsteps: **chưa triển khai trên current 28.24094**.
 - Invsqrt minimax redesign: **chưa triển khai trên current 28.24094**.
 
-**Bước đầu tiên duy nhất cần làm:** tạo qcc-150k-chemistry-structure-audit.ipynb. Chưa tạo QROM J-sweep hoặc candidate compiler trước khi audit xác định đúng 15 loader, mapping word/angle, J/K, register interface và cost profile. Sau A0, plan này cung cấp đủ tiêu chí để triển khai A1 mà không phải đoán cấu trúc circuit.
+**Bước đầu tiên duy nhất cần làm:** chạy [qcc-150k-chemistry-semantic-mapping.ipynb](notebooks/experiments/qcc-150k-chemistry-semantic-mapping.ipynb) trên Kaggle với đúng baseline 28.24094 và official competition data. Chưa tạo QROM J-sweep hoặc candidate compiler cho tới khi 15 loader replay khớp chính xác angle_words/tree_edges và R/B/C axes được xác nhận.
 
 
 ---
