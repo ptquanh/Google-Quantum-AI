@@ -9,7 +9,7 @@
 
 ## Trong và sau thử nghiệm
 
-- Giữ bản baseline đã xác nhận 28.09486 để đối chiếu và làm fallback. Đầu ra nộp bài phải tên chính xác `/kaggle/working/submission.zip`, có đủ 18 member hợp lệ; không đổi tên theo nhánh/run_id.
+- Giữ portfolio public mới nhất của đội làm baseline và fallback. Tại ngày 20/11/2026, baseline là **28.24094** với manifest 18 member trong `EXPERIMENT_LOG.md` / report `portfolio_150k_check.json`; 28.09486 chỉ là mốc lịch sử, không dùng làm fallback mới. Đầu ra nộp bài phải tên chính xác `/kaggle/working/submission.zip`, có đủ 18 member hợp lệ; không đổi tên theo nhánh/run_id.
 - Phân biệt các trạng thái: ý tưởng/đã viết code/đã chạy cục bộ/đã qua verifier/đã nộp Kaggle. Không tuyên bố tăng điểm trước khi có bằng chứng phù hợp.
 - Sau mỗi thử nghiệm, **cập nhật EXPERIMENT_LOG.md trong cùng thay đổi**: ngày, nhánh, phiên bản notebook, run_id, hash thành phần, nguồn và cấu hình input, chi phí, GM cục bộ, kết quả verifier, output ZIP và điểm public (nếu có). Nếu thiếu report thì ghi `chưa có`; không bịa số liệu.
 - Khi best thay đổi, cập nhật mục “Trạng thái nhanh” và bảng kết quả trong nhật ký, kèm bằng chứng; đồng bộ phần trạng thái trong README/plan nếu chúng trở nên lỗi thời.
