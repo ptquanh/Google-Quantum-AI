@@ -9,7 +9,7 @@ Cập nhật: **20/11/2026**. Đây là nguồn đối chiếu của repo cho k�
 - **Mốc public hybrid 28.15096** — người dùng xác nhận ngày 18/11/2026 đã chạy và nộp. Tăng **0.05610** so với baseline 28.09486. [Notebook hybrid](notebooks/best/28.15096.ipynb).
 - **GM receipt của portfolio hiện tại:** 28.240963175903506 ở salt rỗng; **28.19785946409149** với cost DQI ở salt `notebook-verification`. Public score người dùng xác nhận là **28.24094**; report JSON để `public_score=null` vì không chứa dữ liệu nộp leaderboard.
 - P1A, P1B, P2A, P2B và P3A **chưa có bằng chứng tăng điểm public**. P2A có cải thiện local cực nhỏ, không thay đổi điểm hiển thị 28.09486.
-- **Chemistry A0 structural audit PASS** (`chem-a0-75c6602ac4`). A0b run `chem-a0b-dbfa3f1676` xác nhận R/B/C axes và interface; lần replay đầu gọi từng KMB riêng nên không phải mapping verdict. Notebook đã sửa sang official full-family replay cho cả hai salt, đang chờ Kaggle rerun; A1 QROM synthesis vẫn bị khóa.
+- **Chemistry A0 structural audit PASS** (`chem-a0-75c6602ac4`). A0b corrected full-family replay **PASS** (`chem-a0b-2acb0ae6ba`): both salts exact, 15/15 loader slices PASS, full 1,220×75 table exact, metrics match, R/B/C axes and loader-to-tree-edge mapping VERIFIED. Outer `verify.verify` was not run; no fresh cost/score or ZIP change. A0c comparative audit of Maoxin123's 28.24377 candidate is next; A1 is unblocked and follows A0c.
 - Mục tiêu tiếp theo **28.30**. Người dùng quan sát 28.15096 ở khoảng top 600 và 28.30 ở khoảng top 50 ngày 18/11. Thứ hạng thay đổi theo leaderboard.
 - File nộp phải là **`/kaggle/working/submission.zip`**, đúng tên `submission.zip`. Một lượt chưa tạo được ZIP hoặc lỗi input không phải kết quả kiểm chứng.
 
@@ -479,6 +479,31 @@ Patched `qcc-150k-chemistry-semantic-mapping.ipynb`:
 - Still read-only: does not mutate KMB/NPZ, does not write `submission.zip`, and does not invoke outer `verify.verify`.
 
 **Current gate:** factorization axes verified; loader-to-tree-edge mapping still pending corrected Kaggle family replay. A1 QROM synthesis remains blocked. Do not claim any fresh score, cost or verifier receipt until the corrected notebook is run.
+
+### A0b corrected family-level replay — successful Kaggle run `chem-a0b-2acb0ae6ba` — 20/11/2026
+
+**Received outputs from Kaggle:**
+- `chemistry_semantic_mapping.json`, SHA256 `43cbe65f169acc2ff21b2b288d161081cfa86e41b06c970522ad57833de1829b`.
+- `factorization_axis_analysis.md`, SHA256 `c879bf771ddacdd99cbd6b6cc244858e5edb0be987e78f016e9838340e9df67a`.
+- `loader_edge_mapping.csv`, SHA256 `47745d9f69be7407536b3f1672136ed58c7546f2cdb202bbb317b0e291d820d8`.
+
+**Verified from the output:**
+- Run status: `semantic_mapping_verified`; warnings=[]; errors=[].
+- Baseline chemistry manifest: 16/16 member SHA PASS.
+- Pinned official source/runtime: 13/13 hashes PASS.
+- Factorization axes: `U=(B,R,N)=(8,143,76)`, `W=(B,R,C)=(8,143,44)`, `H2_I=(B,C)=(8,44)`; derived `B=8,R=143,C=44,N=76`.
+- Domain/interface: `N+R*B=1,220`; 75 angles/tree edges; `K=15,J=5,brot=8`; selection width 11.
+- Official `evaluate_circuits` complete-family replay passed for both salts: `""` and `"notebook-verification"`; 64 shots/address = 78,080 expected shots per salt.
+- For both salts: recovered shape `(1,220,75)`; full table exact match; official word metrics match reference words.
+- Per-loader mapping: 15/15 slices PASS on both salts; loader k maps to columns `[5k:5(k+1))` and same-index tree-edge rows.
+- Both salt rows report the same word-derived metrics: error_1=0.019999999987998396, error_2=0.019999999988000033, Lambda=283.1439626171074, E_SOS=-22144.188248000013, E_gap=3.914898000013636, lambda_eff=46.92156262935824.
+- The replay resource fields report T=14,706 and Q=427, consistent with the historical chemistry receipt; **do not label this as a fresh outer verifier run**.
+
+**Evidence boundary / decision:**
+- `official_evaluate_circuits` ran; outer `verify.verify` wrapper status is `verify_wrapper_not_run`.
+- No fresh official chemistry cost receipt, new GM, public score change, or submission ZIP was produced. Baseline 28.24094 and all 16 chemistry members remain unchanged.
+- The earlier isolated replay (run `chem-a0b-dbfa3f1676`, 1/15 pass with arbitrary seed=42 and num_angles=J) remains superseded and is not evidence of bad loaders.
+- **A0b mapping gate: PASS.** A1 QROM synthesis is unblocked. Per plan ordering, run A0c comparative audit of Maoxin123's 28.24377 candidate first, then A1 QROM synthesis if A0c does not supersede the near-term priority.
 
 ## Quy tắc ghi tiếp nhật ký
 
