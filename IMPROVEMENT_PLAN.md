@@ -193,7 +193,7 @@ Không để notebook im lặng khi search hết thời gian, exception hoặc f
 
 Lượt chạy cho `audit_partial` chỉ vì một false negative trong cell 6: dùng `sorted(filename)` rồi so list lexical với list numeric, khiến `angle_k_10.kmb` đứng trước `angle_k_2.kmb`. Đây không phải thiếu loader; 15/15 file đều đã parse. Đã sửa bằng exact set + count comparison và bổ sung missing/unexpected filename diagnostics trong commit `a5eaf7771b8f51958950000e0af1da58584ccd14`. Cần rerun A0 để xác nhận status chuyển thành `audit_structural_complete_mapping_pending`.
 
-Notebook mặc định không chạy fresh official verifier (`RUN_OFFICIAL_VERIFIER=False)); historical receipt được tái sử dụng có điều kiện vì 16 chemistry SHA và official runtime hashes khớp. R/B/C axis labels và loader-to-tree-edge/word mapping vẫn unresolved; do đó A1 vẫn bị khóa cho tới khi A0b/source analysis chứng minh mapping. ZIP archive SHA thực tế khác SHA của ZIP gốc, nhưng đây chỉ là container-byte difference: notebook đã chấp nhận exact 18-member manifest và xác minh member hashes, nên không xem đây là payload mismatch.
+Notebook mặc định không chạy fresh official verifier (`RUN_OFFICIAL_VERIFIER=False); historical receipt được tái sử dụng có điều kiện vì 16 chemistry SHA và official runtime hashes khớp. R/B/C axis labels và loader-to-tree-edge/word mapping vẫn unresolved; do đó A1 vẫn bị khóa cho tới khi A0b/source analysis chứng minh mapping. ZIP archive SHA thực tế khác SHA của ZIP gốc, nhưng đây chỉ là container-byte difference: notebook đã chấp nhận exact 18-member manifest và xác minh member hashes, nên không xem đây là payload mismatch.
 
 **Mục tiêu:** hiểu chính xác 15 ANGLE KMB và NPZ của baseline hiện tại trước khi thiết kế compiler.
 
