@@ -4,7 +4,7 @@ Cập nhật: **20/11/2026**. Đây là nguồn đối chiếu của repo cho k�
 
 ## Trạng thái nhanh
 
-- **Best public của đội 28.23498**, người dùng xác nhận ngày 19/11/2026 đã chạy và nộp v60. Tăng **0.03471** so với 28.20027. GM verifier của lượt `v60-fc105917b4` là **28.234975742976097** với salt rỗng. [Notebook v60 đã nộp](notebooks/best/28.23498.ipynb).
+- **Best public mới của đội 28.24094**, người dùng xác nhận ngày 20/11/2026 đã chạy và nộp portfolio 150k. Tăng **0.00596** so với v60 28.23498 và **0.14608** so với baseline 28.09486. [Notebook portfolio 150k đã dùng](notebooks/experiments/qcc-150k-portfolio-check.ipynb). Báo cáo `portfolio_150k_check.json` và manifest ZIP của lượt nộp chưa được cung cấp, nên chưa khóa được chính xác artifact/salt đã chọn.
 - **Mốc public trước đó 28.20027**, từ notebook frontier do người dùng xác nhận đã nộp ngày 19/11/2026. [Notebook frontier](notebooks/best/28.20027.ipynb).
 - **Mốc public hybrid 28.15096** — người dùng xác nhận ngày 18/11/2026 đã chạy và nộp. Tăng **0.05610** so với baseline 28.09486. [Notebook hybrid](notebooks/best/28.15096.ipynb).
 - **Local GM của baseline với salt rỗng: 28.094875356507906**. Khác với điểm public đã quan sát.
@@ -22,11 +22,30 @@ Người dùng báo notebook Koushik Rudra v60 đã chuyển private và thấy 
 | DQI | 345,236,065,276.47076 | 345,118,737,157.6359 | `f6b555a64f5924254bb8478c7f95179f49aa1383434c2e8e9b692cde1c44c76b`, 890Q, giảm 124 CCX tĩnh, CCZ và CSWAP bằng nhau. |
 | Chemistry | 294,642,169.5116752 | 294,642,169.51167506 | Cùng NPZ và loader 0/1. Loader 2–14 đổi hash. Cost bằng nhau trong sai số làm tròn. |
 
-Giữ DQI và chemistry v60 rồi chỉ đổi invsqrt cho GM dự phóng **28.2377635927** với số từ receipt. Đổi cả hai ứng viên cho GM **28.2409631759** nếu cost khớp. Mô hình Poisson trong receipt của tác giả ước tính xác suất có ít nhất một lỗi DQI là **38.69%** với tập lượt đã lấy mẫu. Một lỗi đưa GM dự phóng tới khoảng **28.19787**, nên cả hai salt mặc định và `notebook-verification` phải được đo trước khi chọn decoder. Chưa có lượt verifier Kaggle hoặc public score mới của đội.
+Giữ DQI và chemistry v60 rồi chỉ đổi invsqrt cho GM dự phóng **28.2377635927** với số từ receipt. Đổi cả hai ứng viên cho GM **28.2409631759** nếu cost khớp. Mô hình Poisson trong receipt của tác giả ước tính xác suất có ít nhất một lỗi DQI là **38.69%** với tập lượt đã lấy mẫu. Một lỗi đưa GM dự phóng tới khoảng **28.19787**, nên cả hai salt mặc định và `notebook-verification` phải được đo trước khi chọn decoder. Dự phóng này là số tham chiếu trước khi đội chạy portfolio; kết quả submission thực tế **28.24094** được ghi ở mục “Kết quả submission portfolio 150k”.
 
 **Đổi đường nạp v60.** Bốn notebook thử nghiệm nhận output Kaggle của chính run v60 đạt 28.23498, ZIP lưu riêng hoặc thư mục giải nén. Chúng kiểm đủ 18 SHA256 thành phần và ghi SHA256 của ZIP thực sự nạp. Bản history trong `notebooks/best/` lưu đúng phiên bản đã nộp. SHA256 ZIP do đội đóng gói trong receipt là `ed67c23159adf6c2ddf291720763cadfd69bcae3ff8f7ddb4ff5499122f14dfe`. Tên ZIP nộp tiếp tục là `/kaggle/working/submission.zip`.
 
-**Lượt A/B tiếp theo.** [Notebook portfolio 150k](notebooks/experiments/qcc-150k-portfolio-check.ipynb) kiểm invsqrt 200.540.928 shots và DQI 102.400 shots ở mỗi salt. Nếu DQI tăng cost hoặc lỗi ở một salt, chọn DQI v60. Chemistry giữ đúng 16 thành phần từ `v60-fc105917b4`. Notebook xuất `portfolio_150k_check.json` và chỉ đóng ZIP mới khi GM verifier dự phóng làm tròn vượt 28.23498. Đã kiểm startup offline của bốn notebook trên ZIP v60 thật, hai kiểu đóng gói, thư mục giải nén và ZIP sai. Luồng chọn ứng viên và đóng ZIP được kiểm bằng fixture verifier trên bytes thật.
+**Lượt A/B portfolio 150k — đã chạy và nộp.** [Notebook portfolio 150k](notebooks/experiments/qcc-150k-portfolio-check.ipynb) kiểm invsqrt 200.540.928 shots và DQI 102.400 shots ở mỗi salt; DQI lỗi hoặc tăng cost ở một salt thì fallback về DQI v60. Chemistry giữ đúng 16 thành phần từ `v60-fc105917b4`. Người dùng xác nhận đã chạy notebook, nộp `submission.zip` và nhận **28.24094 public**. Dự phóng từ receipt nguồn là **28.2409631759**, chỉ lệch khoảng **0.0000232** so với public score. Cần lấy `portfolio_150k_check.json` để chốt `selection`, số lỗi từng salt, `run_id` và hash chính xác của ZIP. Đã kiểm startup offline của bốn notebook trên ZIP v60 thật, hai kiểu đóng gói, thư mục giải nén và ZIP sai. Luồng chọn ứng viên và đóng ZIP được kiểm bằng fixture verifier trên bytes thật.
+
+## Kết quả submission portfolio 150k · 20/11/2026
+
+Người dùng xác nhận đã chạy [notebook portfolio 150k](notebooks/experiments/qcc-150k-portfolio-check.ipynb), nộp `/kaggle/working/submission.zip` và nhận **28.24094 public**. Đây là best public mới của đội.
+
+| Mốc | Điểm | Chênh lệch |
+|---|---:|---:|
+| Baseline ban đầu | 28.09486 | — |
+| Hybrid Atakan | 28.15096 | +0.05610 |
+| Frontier v60 của đội | 28.23498 | +0.08402 so với hybrid |
+| **Portfolio 150k của đội** | **28.24094** | **+0.00596 so với v60** |
+
+- Cải thiện từ v60: **+0.00596**, tương đương khoảng **+0.0211%** theo điểm số.
+- Cải thiện tích lũy từ baseline 28.09486: **+0.14608**.
+- GM dự phóng từ receipt nguồn trước khi chạy: **28.24096317590351**. Điểm public thực tế thấp hơn khoảng **0.00002318**, khớp rất sát dự phóng sau làm tròn.
+- Đây là bằng chứng public score do người dùng xác nhận; không đồng nghĩa receipt upstream đã được chạy lại toàn bộ bởi verifier trong submission của đội.
+- Chưa có `portfolio_150k_check.json`, `run_id`, manifest SHA256 của ZIP hoặc log từng salt trong cuộc trao đổi. Vì vậy **không tự suy đoán** DQI đã chọn candidate hay fallback ở từng salt, dù public score rất gần GM dự phóng của portfolio đầy đủ.
+
+**Baseline cho mọi thử nghiệm tiếp theo:** dùng đúng portfolio đã tạo ra 28.24094, không quay lại v60 28.23498. Trước khi tối ưu tiếp, lưu lại output `portfolio_150k_check.json` và `submission.zip` vào Kaggle Dataset private để có thể tái lập đúng artifact. Khi có report, cập nhật bảng cost và SHA256 theo từng task; chỉ thay một task mỗi thí nghiệm để xác định nguồn cải thiện.
 
 ## Kết quả 19/11/2026
 
