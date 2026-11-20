@@ -127,7 +127,7 @@ Các giải bổ sung vẫn chịu yêu cầu của cuộc thi về giấy phép
 - [Nhật ký thử nghiệm](EXPERIMENT_LOG.md) lưu report **lịch sử 28.24094** `portfolio_150k_check.json`, run `portfolio-150k-fbb2ff9f44`, manifest 18 thành phần và SHA256 ZIP `63af4283…`. **Không áp các hashes/costs này cho 31.67924**.
 - [Pilot Invsqrt 43Q trên portfolio 150k](notebooks/experiments/qcc-150k-invsqrt43-frontier.ipynb) đã chạy nhưng không tìm được candidate trong ngân sách 20 CCX; ZIP đầu ra là baseline fallback, không nộp như cải thiện. Chi tiết trong [Experiment Log](EXPERIMENT_LOG.md).
 - [Baseline trước đó](notebooks/best/28.09486.ipynb) đạt 28.09486. Các nhánh P1A, P1B, P2A, P2B và P3A chưa có bằng chứng tăng điểm public.
-- **Mục tiêu 30+ đã đạt.** [Plan v6](IMPROVEMENT_PLAN.md) chuyển sang **phân tích tĩnh source bản 31.67924 đã nộp**, tìm bottleneck theo task, và **chỉ chạy verifier cho các candidate mới** nhằm vượt 31.67924. Mốc khảo sát 32+, 33+. [Registry](EXPERIMENT_REGISTRY.md).
+- **Mục tiêu hiện hành: 32+** (30+ đã đạt). Đã **audit tĩnh notebook user-upload** 31.67924, SHA256 `52c90d69f47750ca397a70ae2244444034b75af7068a856583b1747e3fa81703`: notebook là **packer**, generator nằm ở Kaggle dataset riêng. [Báo cáo audit](THEMBONES_3167924_AUDIT.md) · [Plan v6](IMPROVEMENT_PLAN.md). Cần raw KMB/NPZ và generator source để tối ưu, **không rerun notebook gốc**. [Registry](EXPERIMENT_REGISTRY.md).
 
 ## Tài nguyên chính thức
 
