@@ -301,6 +301,42 @@ Commit: `ea75a21942ce33cc507406f18832b11b2e71dd2d`. Blob SHA: `ae747b9b7ee3f41f1
 
 **Trạng thái:** static verification PASS; chưa chạy lại notebook trên Kaggle và chưa xác nhận parser chạy qua các KMB thật. Người dùng cần cập nhật đúng phiên bản mới nhất và Save & Run All. Nếu cell self-test qua, tiếp tục kiểm tra report parser cho 15 KMB và mọi lỗi phát sinh tiếp theo.
 
+## A0 — kết quả Kaggle run đầu tiên và filename false-negative — 20/11/2026
+
+Người dùng upload executed notebook `google-quantum-ai-competition.ipynb`; Run ID `chem-a0-38c2066793`. Đã đọc toàn bộ output 10 cells.
+
+### Kết quả đã xác nhận từ execution
+
+- Parser self-test: **PASS**, bao gồm `HMR=1`, `HMR_IF=1`, tổng HMR=2; không còn lỗi opcode/assertion cũ.
+- Baseline source: ZIP `/kaggle/input/notebooks/ptquanh/google-quantum-ai-competition/submission.zip`, bundle kind `full_18_member_portfolio`.
+- Code `copy_manifest_from_zip` chỉ trả về thành công sau khi exact ZIP member set khớp `PORTFOLIO_MANIFEST` và SHA256 từng member đều pass. Do đó execution đã xác nhận **18/18 portfolio members** khớp manifest; trong đó chemistry 16/16.
+- ZIP container SHA256 thực tế `dd0b448f4d541e854074e4fb72977cd2d6e15fcca2f5d87bc7ad46cdbc6df7b4`, khác ZIP SHA gốc `63af428340c43c415712039020d5db709fd0b379692c0badbc476aa43e4e4215`. Đây là container-byte mismatch/repackaging, không phải payload mismatch vì exact member manifest và member hashes đều đã xác minh.
+- **15/15 ANGLE loaders parse PASS**, parse_errors rỗng; tất cả loader 128 qubit; selection width=11; word register width=8; static CCX sum=4,022 (không đồng nhất official Toffoli metric).
+- NPZ SHA256 `6ef06081cb9c5752ee7235c86d480ddfc5db027f01e5d5d66a544dbda85d1958`; keys: U, W, H2_I, H1_I, Hsym_lower, tree_edges, angle_words.
+  - U shape=(8,143,76); W=(8,143,44); H2_I=(8,44); H1_I scalar; Hsym_lower=(2926,); tree_edges=(75,2); angle_words=(1220,75).
+  - tree_edges: 75 edges, 76 nodes, 1 component, forest, no self-loop, no duplicate undirected edges.
+- Official competition runtime: `hash_match`; historical receipt eligible=True.
+- Fresh official verifier: `not_run` (đúng cấu hình `RUN_OFFICIAL_VERIFIER=False`); không có fresh cost/score.
+
+### Root cause của status audit_partial
+
+Cell 6 so sánh `sorted(actual_angle_files)` với `expected_angle_files` tạo theo numeric index. Lexicographic sorting xếp `angle_k_10.kmb` trước `angle_k_2.kmb`; do đó check `angle_filename_set_matches` trả False dù 15/15 loader parse thành công và đủ tên. Đây là **false negative trong validation order**, không phải thiếu file.
+
+### Đã sửa
+
+Notebook `notebooks/experiments/qcc-150k-chemistry-structure-audit.ipynb`:
+- So sánh exact filename sets + count thay vì list lexical.
+- Thêm `missing_angle_files` và `unexpected_angle_files` vào loader summary.
+- Thêm diagnostics in ra số file, missing và unexpected names.
+
+Commit: `a5eaf7771b8f51958950000e0af1da58584ccd14`; notebook blob SHA: `19d837c29393fd69cd5d384be7337f757284d7f7`.
+
+### Trạng thái sau lần chạy này và hành động tiếp
+
+Execution hiện tại vẫn ghi `audit_partial` vì code chạy là phiên bản trước fix. Sau khi user chạy notebook commit mới, kỳ vọng status sẽ là `audit_structural_complete_mapping_pending` nếu các điều kiện khác giữ nguyên. Điều này chỉ có nghĩa structural audit đã qua; **không** có nghĩa A0 semantic mapping đã xong.
+
+R/B/C axis labels và loader-to-tree-edge/word mapping vẫn unresolved. Official verifier fresh run chưa chạy. A1 chưa được mở cho tới khi A0b/source inspection xác minh mapping hoặc ghi rõ một kế hoạch A0b có bằng chứng; không suy diễn mapping từ 75 edges / 15 loaders.
+
 ## Quy tắc ghi tiếp nhật ký
 
 1. Trước khi thay code/đề xuất nhánh mới, đọc file này, notebook best, report mới nhất và [plan](IMPROVEMENT_PLAN.md). Nếu plan mâu thuẫn với bằng chứng mới, cập nhật plan hoặc nêu rõ chỗ đã lỗi thời.
