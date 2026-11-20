@@ -122,11 +122,12 @@ Các giải bổ sung vẫn chịu yêu cầu của cuộc thi về giấy phép
 
 [Nhật ký thử nghiệm và best hiện tại](EXPERIMENT_LOG.md) là nguồn đối chiếu bắt buộc trước khi phát triển hoặc nộp bản mới.
 
-- **Best public 28.24094**, người dùng xác nhận đã chạy và nộp portfolio 150k ngày 20/11/2026. Tăng **0.00596** so với v60 28.23498. [Notebook đã nộp, lưu theo điểm](notebooks/best/28.24094.ipynb) · [Notebook thí nghiệm](notebooks/experiments/qcc-150k-portfolio-check.ipynb).
-- [Nhật ký thử nghiệm](EXPERIMENT_LOG.md) lưu report `portfolio_150k_check.json`, run `portfolio-150k-fbb2ff9f44`, manifest 18 thành phần và SHA256 ZIP `63af4283…`.
+- **CURRENT BEST PUBLIC 31.67924** — người dùng xác nhận đã **sao chép nguyên [notebook công khai ThemBones](https://www.kaggle.com/code/danishlynxthembones/gift-from-thembones-vqcc-31-67924), chạy và nộp Kaggle**, nhận đúng 31.67924. Mục tiêu 30+ đã đạt, +3.43830 so với 28.24094. **Không chạy lại bản gốc chỉ để xác nhận.** Exact source notebook và ZIP chưa lưu trong repo; [trạng thái source pending](notebooks/best/31.67924-SOURCE-PENDING.md). Ghi rõ provenance ThemBones, không claim originality.
+- **HISTORICAL reproducible fallback 28.24094**, người dùng xác nhận đã chạy và nộp portfolio 150k ngày 20/11/2026. [Notebook lịch sử](notebooks/best/28.24094.ipynb) · [Notebook thí nghiệm](notebooks/experiments/qcc-150k-portfolio-check.ipynb).
+- [Nhật ký thử nghiệm](EXPERIMENT_LOG.md) lưu report **lịch sử 28.24094** `portfolio_150k_check.json`, run `portfolio-150k-fbb2ff9f44`, manifest 18 thành phần và SHA256 ZIP `63af4283…`. **Không áp các hashes/costs này cho 31.67924**.
 - [Pilot Invsqrt 43Q trên portfolio 150k](notebooks/experiments/qcc-150k-invsqrt43-frontier.ipynb) đã chạy nhưng không tìm được candidate trong ngân sách 20 CCX; ZIP đầu ra là baseline fallback, không nộp như cải thiện. Chi tiết trong [Experiment Log](EXPERIMENT_LOG.md).
 - [Baseline trước đó](notebooks/best/28.09486.ipynb) đạt 28.09486. Các nhánh P1A, P1B, P2A, P2B và P3A chưa có bằng chứng tăng điểm public.
-- Mục tiêu **30+**. [Plan v5](IMPROVEMENT_PLAN.md) ưu tiên audit [ThemBones notebook có slug 31.67924](https://www.kaggle.com/code/danishlynxthembones/gift-from-thembones-vqcc-31-67924); **chưa có exact source/ZIP/receipt nên chưa phải cải thiện của đội**. [Snapshot leaderboard 19/11](https://github.com/Acceleratorer/quantum-circuit-compilation-clean/blob/d3512fa4b3f381f6cb60c241723d0797370f10c3/kaggle/snapshots/2026-11-19/google-verifiable-quantum-circuit-compilation-publicleaderboard-2026-11-19T10-32-23.csv) ghi ThemBones 31.64282. Giữ best 28.24094 cho tới khi candidate PASS và được nộp. [Registry](EXPERIMENT_REGISTRY.md).
+- **Mục tiêu 30+ đã đạt.** [Plan v6](IMPROVEMENT_PLAN.md) chuyển sang **phân tích tĩnh source bản 31.67924 đã nộp**, tìm bottleneck theo task, và **chỉ chạy verifier cho các candidate mới** nhằm vượt 31.67924. Mốc khảo sát 32+, 33+. [Registry](EXPERIMENT_REGISTRY.md).
 
 ## Tài nguyên chính thức
 
