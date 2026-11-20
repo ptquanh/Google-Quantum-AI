@@ -3,16 +3,16 @@
 ## Đọc trước khi làm
 
 - **Bắt buộc đọc toàn bộ [EXPERIMENT_LOG.md](EXPERIMENT_LOG.md) ngay khi bắt đầu mọi lượt làm việc với repo**, kể cả khi agent mới được chuyển giao giữa cuộc trò chuyện. Đây là nguồn trạng thái về các thử nghiệm, best hiện tại và mức độ xác nhận kết quả.
-- Đọc [IMPROVEMENT_PLAN.md](IMPROVEMENT_PLAN.md) để hiểu giả thuyết và ngân sách. **Phần bắt đầu bằng “Kế hoạch kỹ thuật v3 — Google Quantum AI QCC: 28.24094 → 30+” là plan đang có hiệu lực; mọi phần v2 và “Lịch sử kế hoạch” chỉ để truy vết, không phải chỉ dẫn chạy.** Sau đó kiểm tra notebook/report liên quan. Nếu plan mâu thuẫn với nhật ký hoặc output mới, dùng bằng chứng mới và cập nhật plan.
+- Đọc [IMPROVEMENT_PLAN.md](IMPROVEMENT_PLAN.md) để hiểu giả thuyết và ngân sách, cùng [EXPERIMENT_REGISTRY.md](EXPERIMENT_REGISTRY.md) để biết trạng thái/gate của từng nhánh. **Phần bắt đầu bằng “Kế hoạch kỹ thuật v4 — Google Quantum AI QCC: 28.24094 → 30+” là plan đang có hiệu lực; v3 được lưu trong Git history, mọi phần v2 và “Lịch sử kế hoạch” chỉ để truy vết.** Sau đó kiểm tra notebook/report liên quan. Nếu plan mâu thuẫn với nhật ký hoặc output mới, dùng bằng chứng mới và cập nhật plan.
 - Không tự coi output upstream, local GM, screen/projected GM hoặc tên notebook là điểm public của người dùng.
 - Lưu notebook đạt mốc public đã xác nhận của đội trong `notebooks/best/` với tên `<điểm Public LB>.ipynb`. Giữ phiên bản tạo ra submission đạt mốc đó và cập nhật link trong nhật ký.
 
-## Gate trước khi triển khai theo plan v3
+## Gate trước khi triển khai theo plan v4
 
 - **P0a là blocker cho chemistry:** A0b full-family replay PASS, nhưng report cũ đảo nhãn R/B. Official contract dùng `U=(R,B,N)=(8,143,76)`, `W=(R,B,C)=(8,143,44)`, `H2_I=(R,C)=(8,44)`. Không dùng nhãn B=8/R=143 trong cost model, shape sweep hoặc notebook mới. Chỉ coi lỗi được sửa khi notebook/report chạy lại và resource assertions khớp T=14,706, Q=427.
 - Tách **E0 (hypothesis), E1 (screen), E2 (equivalence), E3 (official-verified), E4 (submitted-public)**. Không nâng mức bằng chứng từ public notebook, static count, model projection hoặc SHA không khớp.
-- Ưu tiên v3: P0a axis fix; P0b Maoxin hybrid verification; P1-CHEM shape screen; P1-DQI quotient screen; P1-INV parity screen. Chỉ triển khai compiler P2 sau GO gate; không lặp các nhánh NO-GO.
-- Khi triển khai notebook mới, tạo/cập nhật `EXPERIMENT_REGISTRY.md` theo quy định `7 của plan; nhật ký đầy đủ vẫn là `EXPERIMENT_LOG.md`.
+- Ưu tiên v4: P0a chemistry axis contract; P0b/A0d forensic audit Evgeny 28.24396; P0c/A0c Maoxin 28.24377; sau đó P1-CHEM, P1-DQI, P1-INV. A0d là E0 cho tới khi có exact-version source/ZIP/receipt; không thay best theo headline score. Không để thiếu source A0d chặn P1-DQI/P1-INV. Chỉ triển khai compiler P2 sau GO gate; không lặp các nhánh NO-GO.
+- Khi triển khai notebook mới, tạo/cập nhật `EXPERIMENT_REGISTRY.md` cùng thay đổi; nhật ký đầy đủ vẫn là `EXPERIMENT_LOG.md`. Registry là bản đồ trạng thái ngắn, không thay thế receipts/log.
 
 ## Trong và sau thử nghiệm
 
