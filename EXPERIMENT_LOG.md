@@ -286,6 +286,21 @@ Commit sửa parser: `6c82e2207df214e8c291d5946620893d544c996b`. Blob SHA sau s�
 
 **Trạng thái:** code đã sửa và static content đã kiểm tra; chưa có bằng chứng người dùng đã chạy lại notebook trên Kaggle. Không ghi A0 PASS, không suy ra 15 KMB đã parse thành công. Bước tiếp theo: pull phiên bản notebook mới nhất, Save Version → Save & Run All; nếu self-test qua nhưng parser gặp opcode khác trong KMB thật, ghi byte/op index và đối chiếu enum chính thức trước khi sửa. Không bỏ qua opcode lạ.
 
+## A0 parser self-test stale assertion — 20/11/2026
+
+Sau khi sửa opcode HMR, người dùng chạy lại notebook và gặp `AssertionError` tại dòng:
+`assert fixture["header"]["num_ops"] == 10`.
+
+**Root cause:** fixture đã được mở rộng từ 10 lên 11 operation để cover thêm `HMR_IF (0xD0)`, nhưng assertion đếm operation vẫn giữ giá trị cũ 10. Đây là lỗi kiểm thử nội bộ, không phải lỗi KMB parser hoặc baseline artifact.
+
+**Đã sửa** [qcc-150k-chemistry-structure-audit.ipynb](notebooks/experiments/qcc-150k-chemistry-structure-audit.ipynb):
+- Đổi assertion `num_ops == 10` thành `num_ops == 11`.
+- Thêm comment nêu rõ fixture cover 11 operations, bao gồm hai biến thể HMR.
+
+Commit: `ea75a21942ce33cc507406f18832b11b2e71dd2d`. Blob SHA: `ae747b9b7ee3f41f1177630ade9ede9adbf90b9b`. Đã fetch lại notebook và xác nhận assertion cũ không còn; các assertion HMR=2, HMR=1, HMR_IF=1 và operand streams mới đều tồn tại.
+
+**Trạng thái:** static verification PASS; chưa chạy lại notebook trên Kaggle và chưa xác nhận parser chạy qua các KMB thật. Người dùng cần cập nhật đúng phiên bản mới nhất và Save & Run All. Nếu cell self-test qua, tiếp tục kiểm tra report parser cho 15 KMB và mọi lỗi phát sinh tiếp theo.
+
 ## Quy tắc ghi tiếp nhật ký
 
 1. Trước khi thay code/đề xuất nhánh mới, đọc file này, notebook best, report mới nhất và [plan](IMPROVEMENT_PLAN.md). Nếu plan mâu thuẫn với bằng chứng mới, cập nhật plan hoặc nêu rõ chỗ đã lỗi thời.
