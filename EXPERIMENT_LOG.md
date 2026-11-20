@@ -191,6 +191,25 @@ Pilot cục bộ trên invsqrt thật dời 13 phép ghi và cấp phát lại a
 
 Người dùng báo lượt Kaggle trên bản `5fbe12a` đã qua phần nạp nguồn Atakan v1 và Grant DQI v4, sau đó dừng trong `setup_inputs()` với `TypeError`. Lệnh tìm thư mục cài đặt gọi `sysconfig.get_path()` mà thiếu tên đường dẫn. Đã sửa thành `sysconfig.get_path('purelib')` trong tiến trình Python của venv. Kiểm tra cục bộ bằng Python 3.13.5 và 3.12.14 với tệp giả lập xác nhận `setup_inputs()` chép tệp vào đúng venv, kiểm SHA256 và ghi `inputs_ready`. Tại thời điểm sửa, chưa có kết quả verifier hoặc ZIP tạo từ bản sửa và best public là 28.15096.
 
+## Triển khai notebook A0 — Chemistry Structure Audit · 20/11/2026
+
+Đã tạo và commit notebook [qcc-150k-chemistry-structure-audit.ipynb](notebooks/experiments/qcc-150k-chemistry-structure-audit.ipynb), commit `98c20594a5d220a9089ef6f46a75e36f3e2d2123`.
+
+**Trạng thái: `implemented_not_run`.** Đây là commit code notebook, không phải một lượt chạy Kaggle. Chưa có run_id Kaggle, report `chemistry_audit.json`, output CSV hoặc verifier receipt mới; không có cost/GM/public score nào được cập nhật.
+
+Notebook có 10 cells (9 code cells), chức năng:
+- Nạp ZIP 18-member hoặc thư mục chemistry và xác minh 16 SHA256 chemistry của baseline 28.24094.
+- Parse KMB v2 theo packet layout chính thức: header, packet order/length, register targets, operation/operand streams, angle data, INFO_TAG, wire IDs và condition stack.
+- Có parser self-test bằng KMB fixture tổng hợp; đây là kiểm tra parser, không phải bằng chứng về artifact cuộc thi.
+- Inventory NPZ với shape/dtype/byte order, hash raw NPY members và hash nội dung; phân tích tree_edges.
+- Tạo profile CSV cho 15 ANGLE loaders và JSON/Markdown audit report.
+- Fingerprint official verifier files; tùy chọn chạy verifier chemistry ở hai salt nếu đặt `RUN_OFFICIAL_VERIFIER = True`.
+- Không sửa KMB/NPZ và không tạo/ghi đè `submission.zip`.
+
+Notebook mặc định không chạy verifier dài. Nó chỉ đánh dấu historical verifier/replay là có thể tái sử dụng khi manifest 16 member khớp v60 và official runtime hashes cũng khớp. Historical log ghi replay 1,220 địa chỉ cho cả forward/reverse, word initialization, HMR phase, selection và cleanup; notebook không tuyên bố đã chạy lại replay đó.
+
+**Input cần gắn trên Kaggle:** Notebook Output của portfolio 28.24094 (hoặc private dataset chứa ZIP đã lưu) và official Google Verifiable Quantum Circuit Compilation competition data. Sau khi chạy, phải kiểm tra `chemistry_audit.json` và `chemistry_loader_profile.csv`. Nếu R/B/C axis semantics hoặc mapping loader-to-tree-edge còn unresolved, chưa được bắt đầu A1; cần hoàn tất phân tích A0b trước.
+
 ## Quy tắc ghi tiếp nhật ký
 
 1. Trước khi thay code/đề xuất nhánh mới, đọc file này, notebook best, report mới nhất và [plan](IMPROVEMENT_PLAN.md). Nếu plan mâu thuẫn với bằng chứng mới, cập nhật plan hoặc nêu rõ chỗ đã lỗi thời.
