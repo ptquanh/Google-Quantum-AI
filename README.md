@@ -124,7 +124,7 @@ Các giải bổ sung vẫn chịu yêu cầu của cuộc thi về giấy phép
 
 - **Best public 28.24094**, người dùng xác nhận đã chạy và nộp portfolio 150k ngày 20/11/2026. Tăng **0.00596** so với v60 28.23498. [Notebook đã nộp, lưu theo điểm](notebooks/best/28.24094.ipynb) · [Notebook thí nghiệm](notebooks/experiments/qcc-150k-portfolio-check.ipynb).
 - [Nhật ký thử nghiệm](EXPERIMENT_LOG.md) lưu report `portfolio_150k_check.json`, run `portfolio-150k-fbb2ff9f44`, manifest 18 thành phần và SHA256 ZIP `63af4283…`.
-- [Notebook thử nghiệm tiếp theo: Invsqrt 43Q trên portfolio 150k](notebooks/experiments/qcc-150k-invsqrt43-frontier.ipynb) dùng đúng baseline 28.24094; chưa chạy, chỉ nộp khi official verifier xác nhận cải thiện.
+- [Pilot Invsqrt 43Q trên portfolio 150k](notebooks/experiments/qcc-150k-invsqrt43-frontier.ipynb) đã chạy nhưng không tìm được candidate trong ngân sách 20 CCX; ZIP đầu ra là baseline fallback, không nộp như cải thiện. Chi tiết trong [Experiment Log](EXPERIMENT_LOG.md).
 - [Baseline trước đó](notebooks/best/28.09486.ipynb) đạt 28.09486. Các nhánh P1A, P1B, P2A, P2B và P3A chưa có bằng chứng tăng điểm public.
 - Mục tiêu **30+**, mốc gần **28.30**. Kế hoạch dùng cost từ report portfolio 150k và các verifier receipts được ghim. [Kế hoạch và ngân sách cost](IMPROVEMENT_PLAN.md).
 
