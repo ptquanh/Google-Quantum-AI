@@ -193,7 +193,7 @@ Người dùng báo lượt Kaggle trên bản `5fbe12a` đã qua phần nạp n
 
 ## Triển khai notebook A0 — Chemistry Structure Audit · 20/11/2026
 
-Đã tạo và commit notebook [qcc-150k-chemistry-structure-audit.ipynb](notebooks/experiments/qcc-150k-chemistry-structure-audit.ipynb), latest notebook commit `908d5db77409249a3fe13e63e649cda1e1224cdc`.
+Đã tạo và commit notebook [qcc-150k-chemistry-structure-audit.ipynb](notebooks/experiments/qcc-150k-chemistry-structure-audit.ipynb), latest notebook commit `fac2833093346cc556b303dc20c2ccbf9013a518`.
 
 **Trạng thái: `implemented_not_run`.** Đây là commit code notebook, không phải một lượt chạy Kaggle. Chưa có run_id Kaggle, report `chemistry_audit.json`, output CSV hoặc verifier receipt mới; không có cost/GM/public score nào được cập nhật.
 
