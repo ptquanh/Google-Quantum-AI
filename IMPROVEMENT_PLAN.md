@@ -187,11 +187,11 @@ Không để notebook im lặng khi search hết thời gian, exception hoặc f
 
 **Ưu tiên triển khai đầu tiên.** Chemistry là task duy nhất trong portfolio 28.24094 được giữ nguyên từ v60; vì vậy đây là nơi còn khoảng trống nghiên cứu rõ ràng. Tuy nhiên, các phép rewrite cục bộ đã thử không có CCX reduction. Hướng mới phải thay đổi cách tổng hợp lookup, chia sẻ biểu thức hoặc cấu trúc QROM, không lặp lại cùng phép affine rewrite.
 
-### A0. Notebook audit — qcc-150k-chemistry-structure-audit.ipynb (first Kaggle run analyzed; filename-check fix committed; rerun pending)
+### A0. Notebook audit — qcc-150k-chemistry-structure-audit.ipynb (structural audit PASS; semantic mapping pending)
 
 **Implementation/execution status (20/11/2026):** notebook 10 cells / 9 code cells đã chạy trên Kaggle; người dùng upload executed notebook `google-quantum-ai-competition.ipynb`. Run ID `chem-a0-38c2066793`. Kết quả thực tế: chemistry members 16/16 SHA PASS; full portfolio ZIP có đúng 18-member manifest (nếu không, loader ZIP sẽ reject); 15/15 ANGLE KMB parse PASS; NPZ keys đầy đủ; `tree_edges` shape (75,2), 75 edges / 76 nodes, một connected component, forest; mọi loader có 128 qubit; tổng static CCX 4,022; official runtime hashes `hash_match`; historical receipt eligible. Parser self-test HMR/HMR_IF cũng PASS.
 
-Lượt chạy cho `audit_partial` chỉ vì một false negative trong cell 6: dùng `sorted(filename)` rồi so list lexical với list numeric, khiến `angle_k_10.kmb` đứng trước `angle_k_2.kmb`. Đây không phải thiếu loader; 15/15 file đều đã parse. Đã sửa bằng exact set + count comparison và bổ sung missing/unexpected filename diagnostics trong commit `a5eaf7771b8f51958950000e0af1da58584ccd14`. Cần rerun A0 để xác nhận status chuyển thành `audit_structural_complete_mapping_pending`.
+Lượt chạy đầu cho `audit_partial` chỉ vì false negative trong cell 6: lexical sort đặt `angle_k_10.kmb` trước `angle_k_2.kmb`. Đã sửa bằng exact set + count comparison và diagnostics trong commit `a5eaf7771b8f51958950000e0af1da58584ccd14`. Người dùng đã rerun thành công ở run `chem-a0-75c6602ac4`; status thực tế hiện là `audit_structural_complete_mapping_pending`, xác nhận structural audit PASS.
 
 Notebook mặc định không chạy fresh official verifier (`RUN_OFFICIAL_VERIFIER=False); historical receipt được tái sử dụng có điều kiện vì 16 chemistry SHA và official runtime hashes khớp. R/B/C axis labels và loader-to-tree-edge/word mapping vẫn unresolved; do đó A1 vẫn bị khóa cho tới khi A0b/source analysis chứng minh mapping. ZIP archive SHA thực tế khác SHA của ZIP gốc, nhưng đây chỉ là container-byte difference: notebook đã chấp nhận exact 18-member manifest và xác minh member hashes, nên không xem đây là payload mismatch.
 
