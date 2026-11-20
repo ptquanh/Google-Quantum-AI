@@ -19,16 +19,23 @@ DQI alternate có 1 value error / 0 phase error; baseline cùng salt cũng có 1
 - ZIP đầu ra: SHA256 `63af428340c43c415712039020d5db709fd0b379692c0badbc476aa43e4e4215`.
 - Manifest 18 thành phần trong report là nguồn chuẩn. Không dùng ZIP v60 cũ làm baseline mới.
 
-### Thử nghiệm tiếp theo — Invsqrt 43Q
+### Kết quả pilot Invsqrt 43Q · 20/11/2026
 
-Chạy [`qcc-150k-invsqrt43-frontier.ipynb`](notebooks/experiments/qcc-150k-invsqrt43-frontier.ipynb) trước khi mở lại các nhánh khác.
+[Notebook `qcc-150k-invsqrt43-frontier.ipynb`](notebooks/experiments/qcc-150k-invsqrt43-frontier.ipynb) đã chạy; report `invsqrt43_150k.json`, run `invsqrt43-150k-7da7bc2a9c` kết luận `no_screened_43q_candidate` và `baseline_fallback`.
 
-- Khác với pilot v60 cũ, lần này đầu vào là invsqrt manwithacat-150k `acc7b9c8…`; kết quả âm trên `ecf908fe…` không áp dụng cho artifact này.
-- Chỉ thay `invsqrt.kmb`; 17 member còn lại bị khóa bằng SHA256.
-- Tìm động vùng pressure cao nhất, không tái sử dụng focus window cũ 1,671–2,554.
-- Sàng lọc tối đa 4,096 gap, biểu diễn lại ancilla bằng XOR/AND bậc hai, kiểm tra cut trên toàn bộ 3,133,452 input và hai luồng HMR cố định.
-- Mục tiêu là 43Q với tối đa **20 CCX thêm**. Gate-cost ceiling **1,710.6840099013025** bảo đảm GM alternate đạt ít nhất 28.30 nếu các cost khác giữ nguyên.
-- Cổng chấp nhận cuối: official verifier invsqrt 200,540,928 shots, đúng 43Q, cost thấp hơn **74,361.66973599327**, full manifest hợp lệ. Chỉ nộp khi report ghi `verified_improvement` và `candidate_packaged`. `baseline_fallback` chỉ để dự phòng, không phải cải thiện.
+- Toàn bộ 2,932 gaps đã được kiểm tra; tăng `MAX_GAPS` không có ích.
+- 335 fit overlap focus; relaxed MILP lower bound cần tối thiểu 107 CCX, lớn hơn ngân sách 20. Greedy không phủ được focus và partial global allocation vẫn 44Q.
+- Full-domain replay PASS chỉ áp dụng cho partial circuit 44Q, không phải 43Q candidate; không có official candidate verifier receipt.
+- ZIP đầu ra là baseline đóng gói lại (18 member hashes đúng baseline), SHA256 `dd0b448f4d541e854074e4fb72977cd2d6e15fcca2f5d87bc7ad46cdbc6df7b4`; **không nộp ZIP này để kỳ vọng cải thiện điểm**.
+
+### Hướng tiếp theo
+
+1. Dừng family pebbling affine/quadratic với ngân sách 20 CCX; không lặp lại cùng search trên cùng 44Q circuit.
+2. Chuyển sang **chemistry loader synthesis** trên đúng NPZ/15 loader v60: chọn batch 0–1 làm pilot, tìm cách phân hoạch bit địa chỉ và tái tổng hợp đa đầu ra; tính cả forward/reverse, HMR phase, cleanup và resource toàn block. Không lặp lại gauge rotation 3–6 cột đã không giảm Lambda.
+3. Nếu muốn quay lại Invsqrt, cần một phép biến đổi khác về cấu trúc (không chỉ thay subset gap hoặc nới số lượng gap), và phải có phân tích cost trước khi chạy verifier tốn kém.
+4. Chỉ mở lại DQI khi có template hoặc phân rã mới ngoài 400 họ đã screen; không quét lại cùng family tensor đã thất bại.
+
+Mỗi lượt chỉ đổi một task, giữ manifest 17 thành phần còn lại, đo verifier với đúng salt và tính lại GM default/alternate. Không dùng ước lượng local hoặc điểm public của upstream thay cho verifier của candidate cuối.
 
 ### Sau pilot invsqrt
 
