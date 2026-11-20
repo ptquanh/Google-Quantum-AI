@@ -4,7 +4,7 @@ Cập nhật: **20/11/2026**. Đây là nguồn đối chiếu của repo cho k�
 
 ## Trạng thái nhanh
 
-- **Best public mới của đội 28.24094**, người dùng xác nhận ngày 20/11/2026 đã chạy và nộp portfolio 150k. Run `portfolio-150k-fbb2ff9f44` có `status=verified_improvement`; report chọn invsqrt và DQI từ manwithacat-150k, chemistry từ team-v60. Tăng **0.00596** so với v60 28.23498 và **0.14608** so với baseline 28.09486. [Notebook portfolio 150k](notebooks/experiments/qcc-150k-portfolio-check.ipynb). ZIP tạo ra có SHA256 `63af428340c43c415712039020d5db709fd0b379692c0badbc476aa43e4e4215`.
+- **Best public mới của đội 28.24094**, người dùng xác nhận ngày 20/11/2026 đã chạy và nộp portfolio 150k. Run `portfolio-150k-fbb2ff9f44` có `status=verified_improvement`; report chọn invsqrt và DQI từ manwithacat-150k, chemistry từ team-v60. Tăng **0.00596** so với v60 28.23498 và **0.14608** so với baseline 28.09486. [Notebook đã nộp, lưu theo điểm](notebooks/best/28.24094.ipynb) · [Notebook thí nghiệm](notebooks/experiments/qcc-150k-portfolio-check.ipynb). ZIP tạo ra có SHA256 `63af428340c43c415712039020d5db709fd0b379692c0badbc476aa43e4e4215`.
 - **Mốc public trước đó 28.20027**, từ notebook frontier do người dùng xác nhận đã nộp ngày 19/11/2026. [Notebook frontier](notebooks/best/28.20027.ipynb).
 - **Mốc public hybrid 28.15096** — người dùng xác nhận ngày 18/11/2026 đã chạy và nộp. Tăng **0.05610** so với baseline 28.09486. [Notebook hybrid](notebooks/best/28.15096.ipynb).
 - **GM receipt của portfolio hiện tại:** 28.240963175903506 ở salt rỗng; **28.19785946409149** với cost DQI ở salt `notebook-verification`. Public score người dùng xác nhận là **28.24094**; report JSON để `public_score=null` vì không chứa dữ liệu nộp leaderboard.
@@ -38,7 +38,7 @@ DQI ở salt thứ hai được chọn vì baseline cũng có 1 lỗi value / 0 
 
 ## Kết quả submission portfolio 150k · 20/11/2026
 
-Người dùng xác nhận đã chạy [notebook portfolio 150k](notebooks/experiments/qcc-150k-portfolio-check.ipynb), nộp `/kaggle/working/submission.zip` và nhận **28.24094 public**. Đây là best public mới của đội.
+Người dùng xác nhận đã chạy [notebook lưu theo điểm](notebooks/best/28.24094.ipynb) (nguồn: [notebook portfolio 150k](notebooks/experiments/qcc-150k-portfolio-check.ipynb)), nộp `/kaggle/working/submission.zip` và nhận **28.24094 public**. Đây là best public mới của đội.
 
 | Mốc | Điểm | Chênh lệch |
 |---|---:|---:|
