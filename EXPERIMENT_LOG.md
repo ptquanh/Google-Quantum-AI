@@ -425,11 +425,11 @@ Shape arithmetic is internally consistent:
 ### A0b notebook committed
 
 Created [`qcc-150k-chemistry-semantic-mapping.ipynb`](notebooks/experiments/qcc-150k-chemistry-semantic-mapping.ipynb).
-- Latest notebook commit: `4c4ddb66b54e97a22da8a8e6334b4c6786cfb7a8`.
-- Notebook blob SHA256/SHA: `99088fea2c0f33bf5dc6506fd9367cb88b2b32b0`.
+- Latest notebook commit: `5e0e3ece3c244fe8d045fe5ca63315fd160f4848`.
+- Notebook blob SHA256/SHA: `2e96e59b29fbd8378262714b20aa80517dbc8f6f`.
 - 7 cells; notebook JSON structure checked after commit.
 - Pins 16 chemistry member hashes and 13 official source/runtime hashes.
-- Derives B/R/C/N, address domain, edge count, J/brot and selection width from the current NPZ + official API.
+- Loads each KMB explicitly by numeric index; derives B/R/C/N, address domain, edge count, J/brot and selection width from the current NPZ + official API; fingerprints the `tree_edges` and `angle_words` reference arrays.
 - Replays each of 15 KMBs independently with official `recover_words_from_circuits`; compares each output against its expected five-column `angle_words` slice; then checks the concatenated 1,220×75 table.
 - Compares official `evaluate_words` metrics and reconstructs U vectors using the official math API.
 - Writes incremental `chemistry_semantic_mapping.json`, `loader_edge_mapping.csv`, and `factorization_axis_analysis.md`.
