@@ -9,7 +9,7 @@ Cập nhật: **20/11/2026**. Đây là nguồn đối chiếu của repo cho k�
 - **Mốc public hybrid 28.15096** — người dùng xác nhận ngày 18/11/2026 đã chạy và nộp. Tăng **0.05610** so với baseline 28.09486. [Notebook hybrid](notebooks/best/28.15096.ipynb).
 - **GM receipt của portfolio hiện tại:** 28.240963175903506 ở salt rỗng; **28.19785946409149** với cost DQI ở salt `notebook-verification`. Public score người dùng xác nhận là **28.24094**; report JSON để `public_score=null` vì không chứa dữ liệu nộp leaderboard.
 - P1A, P1B, P2A, P2B và P3A **chưa có bằng chứng tăng điểm public**. P2A có cải thiện local cực nhỏ, không thay đổi điểm hiển thị 28.09486.
-- **Chemistry A0 structural audit PASS** (`chem-a0-75c6602ac4`); CSV/JSON đã phân tích. A0b semantic-mapping notebook đã commit, đang chờ Kaggle run; A1 QROM synthesis chưa được mở.
+- **Chemistry A0 structural audit PASS** (`chem-a0-75c6602ac4`). A0b run `chem-a0b-dbfa3f1676` xác nhận R/B/C axes và interface; lần replay đầu gọi từng KMB riêng nên không phải mapping verdict. Notebook đã sửa sang official full-family replay cho cả hai salt, đang chờ Kaggle rerun; A1 QROM synthesis vẫn bị khóa.
 - Mục tiêu tiếp theo **28.30**. Người dùng quan sát 28.15096 ở khoảng top 600 và 28.30 ở khoảng top 50 ngày 18/11. Thứ hạng thay đổi theo leaderboard.
 - File nộp phải là **`/kaggle/working/submission.zip`**, đúng tên `submission.zip`. Một lượt chưa tạo được ZIP hoặc lỗi input không phải kết quả kiểm chứng.
 
