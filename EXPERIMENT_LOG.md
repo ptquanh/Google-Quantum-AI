@@ -264,6 +264,28 @@ v60 đã có 4,022 Toffoli/pass ANGLE, 8,044 Toffoli cho forward+reverse, tổng
 4. Kiểm tra DQI `edcf0e62` ở salt phụ, so value/phase errors với v60 (v60 salt phụ có 1 value error, 0 phase error); kiểm tra Invsqrt `s1` bằng verifier API.
 5. Chỉ sau khi đủ receipt, hash runtime, manifest 18 member và full ZIP SHA mới đánh dấu candidate verified. Best public của đội vẫn là **28.24094** cho tới khi người dùng nộp và xác nhận.
 
+## A0 parser self-test correction — 20/11/2026
+
+Người dùng chạy notebook A0 trên Kaggle và báo lỗi tại cell parser self-test:
+
+`ValueError: parser-self-test: unsupported/unknown operation byte 0x50 at op 3`.
+
+**Root cause đã xác minh:** bảng `OP_NAMES` trong cell 3 bỏ sót hai operation types hợp lệ của KMB v2:
+- `0x50 = HMR` (one-qubit target + one classical-bit target).
+- `0xD0 = HMR_IF` (HMR có thêm one condition bit).
+
+Đối chiếu enum chính thức trong [Kickmix binary format — Operation Types](https://github.com/quantumlib/Qualtran/blob/main/docs/kickmix/kickmix_binary_format.md): `HMR = 0x0 | OP_HAS_1Q | OP_HAS_1B`; `HMR_IF = 0x0 | OP_HAS_1Q | OP_HAS_1B | OP_HAS_COND`. Byte `0x50` do đó không phải byte hỏng hoặc packet offset sai; nó là HMR hợp lệ mà parser table đã bỏ sót.
+
+**Đã sửa notebook** [qcc-150k-chemistry-structure-audit.ipynb](notebooks/experiments/qcc-150k-chemistry-structure-audit.ipynb):
+- Thêm `0x50: HMR` và `0xD0: HMR_IF` vào `OP_NAMES`.
+- Mở rộng synthetic fixture để cover cả HMR và HMR_IF.
+- Cập nhật operation count từ 10 lên 11; one-qubit target count 4→5; one-bit target count 2→3; condition-bit count 2→3; cập nhật operand streams tương ứng.
+- Self-test giờ assert HMR tổng 2, gồm một `HMR` và một `HMR_IF`.
+
+Commit sửa parser: `6c82e2207df214e8c291d5946620893d544c996b`. Blob SHA sau sửa: `a76f6742370941d9ae8f6b1592a56086ac574eaa`. Đã fetch lại file và xác nhận các opcode/assertion/counts có trong notebook.
+
+**Trạng thái:** code đã sửa và static content đã kiểm tra; chưa có bằng chứng người dùng đã chạy lại notebook trên Kaggle. Không ghi A0 PASS, không suy ra 15 KMB đã parse thành công. Bước tiếp theo: pull phiên bản notebook mới nhất, Save Version → Save & Run All; nếu self-test qua nhưng parser gặp opcode khác trong KMB thật, ghi byte/op index và đối chiếu enum chính thức trước khi sửa. Không bỏ qua opcode lạ.
+
 ## Quy tắc ghi tiếp nhật ký
 
 1. Trước khi thay code/đề xuất nhánh mới, đọc file này, notebook best, report mới nhất và [plan](IMPROVEMENT_PLAN.md). Nếu plan mâu thuẫn với bằng chứng mới, cập nhật plan hoặc nêu rõ chỗ đã lỗi thời.
