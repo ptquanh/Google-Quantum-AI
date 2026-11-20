@@ -437,6 +437,37 @@ Created [`qcc-150k-chemistry-semantic-mapping.ipynb`](notebooks/experiments/qcc-
 
 **Status:** A0b code committed, **Kaggle execution pending**. A1 remains blocked until all 15 individual replays, the combined table equality and official word metrics pass. No fresh verifier cost, score or public-score change is claimed.
 
+### A0b first execution result — run `chem-a0b-dbfa3f1676` — 20/11/2026
+
+Received outputs:
+- `chemistry_semantic_mapping.json`, SHA256 `a89fd60d97243c7dc2a327d3b2ae3cbf4ac15d03f14bff2346e82d57c2ce2a42`.
+- `loader_edge_mapping.csv`, SHA256 `7f8b34f177846f900d03f143d1ffabd19e6adc4ebb157c171b3dd1060d101a1b`.
+- `factorization_axis_analysis.md`, SHA256 `fd10b2908f97e68c3455a114f81f4767717df99593a7892d456c8c9563289965`.
+
+Observed:
+- 16/16 chemistry hashes and 13/13 official runtime/source hashes PASS.
+- All factorization and interface checks PASS: (B=8,R=143,C=44,N=76), (N+RB=1,220), (N-1=75), (K=15,J=5,brot=8), selection width 11.
+- The first replay reported only 1/15 isolated loader slices exact; combined table and reference metrics mismatched.
+- **Do not interpret this as 14 bad loaders.** The first implementation called `recover_words_from_circuits((circuit,), num_angles=J, seed=42)` separately for each KMB. That does not reproduce the official family execution contract.
+
+Official API contract recovered from hash-matched A0 source inspection:
+- `verify.evaluate_circuits(inputs, circuits, tree_edges, ..., shots_per_address=64, seed=None, salt="")` is the official replay/evaluation path.
+- It fingerprints the complete ordered family + factorization + tree, derives a seed from the fingerprint and salt, and calls `recover_words_from_circuits` for `inputs.num_orbitals - 1 = 75` angles.
+- The complete ordered 15-circuit family must be passed together. Per-loader comparisons must be computed by slicing the full-family recovered table, not by invoking the verifier separately on each KMB.
+
+### A0b corrected family-level replay notebook
+
+Patched `qcc-150k-chemistry-semantic-mapping.ipynb`:
+- Corrected commit: `9ecd38cf07d8ce083ae84619acb5cb5d75105b14`.
+- Notebook blob: `e6cee0edd5a7a8f1bb4cd4b4f45f2685249fb035`.
+- Uses official `verify_api.evaluate_circuits` with all 15 circuits, 64 shots/address and salts `""` and `"notebook-verification"`.
+- Derives/report official submission digest and salt-specific seeds.
+- Checks full recovered `(1,220,75)` table, every loader's 5-column slice, and official metrics against the NPZ `angle_words` reference.
+- Isolated replay from run `chem-a0b-dbfa3f1676` is explicitly marked superseded and not authoritative.
+- Still read-only: does not mutate KMB/NPZ, does not write `submission.zip`, and does not invoke outer `verify.verify`.
+
+**Current gate:** factorization axes verified; loader-to-tree-edge mapping still pending corrected Kaggle family replay. A1 QROM synthesis remains blocked. Do not claim any fresh score, cost or verifier receipt until the corrected notebook is run.
+
 ## Quy tắc ghi tiếp nhật ký
 
 1. Trước khi thay code/đề xuất nhánh mới, đọc file này, notebook best, report mới nhất và [plan](IMPROVEMENT_PLAN.md). Nếu plan mâu thuẫn với bằng chứng mới, cập nhật plan hoặc nêu rõ chỗ đã lỗi thời.
