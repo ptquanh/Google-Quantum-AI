@@ -11,7 +11,7 @@ Cập nhật: **20/11/2026**. Đây là nguồn đối chiếu của repo cho k�
 - **GM receipt của portfolio HIST-150K (28.24094), không phải current best:** 28.240963175903506 ở salt rỗng; **28.19785946409149** với cost DQI ở salt `notebook-verification`. Report JSON để `public_score=null` vì không chứa dữ liệu leaderboard. **31.67924 chưa có local cost/GM receipt trong repo**.
 - P1A, P1B, P2A, P2B và P3A **chưa có bằng chứng tăng điểm public**. P2A có cải thiện local cực nhỏ, không thay đổi điểm hiển thị 28.09486.
 - **HIST-150K Chemistry A0 structural audit PASS** (`chem-a0-75c6602ac4`), A0b replay PASS (`chem-a0b-2acb0ae6ba`); trục R/B trong report lịch sử cần assertion `R=8,B=143,C=44,N=76` nếu nghiên cứu lại 28.24094. **Không áp các shape/cost này cho ThemBones 31.67924 khi chưa đọc NPZ của bản mới.** A0d Evgeny/A0c Maoxin hạ ưu tiên.
-- **Mục tiêu 30+ đã đạt (31.67924 E4)**. Kế hoạch [v6](IMPROVEMENT_PLAN.md) chuyển sang audit tĩnh bản source đã nộp và chỉ chạy verifier cho **candidate mới**; mốc khảo sát 32+, 33+ chưa đạt.
+- **Mục tiêu hiện hành 32+** (31.67924 E4 đã vượt mốc 30+). Notebook upload đã audit tĩnh: [báo cáo](THEMBONES_3167924_AUDIT.md); cần generator/milestone-set bytes để thử candidate, không rerun bản gốc.
 - File nộp phải là **`/kaggle/working/submission.zip`**, đúng tên `submission.zip`. Một lượt chưa tạo được ZIP hoặc lỗi input không phải kết quả kiểm chứng.
 
 ## BEST-3167924 — Người dùng xác nhận Public LB 31.67924 · 20/11/2026
@@ -23,6 +23,16 @@ Cập nhật: **20/11/2026**. Đây là nguồn đối chiếu của repo cho k�
 - **Mốc 28.24094** còn notebook và ZIP SHA trong repo, được giữ làm **historical reproducible fallback**; không còn là current best và không được dùng làm baseline so sánh candidate mới.
 - **Hướng tiếp theo:** lấy `.ipynb` bản đã nộp **chỉ để lưu/đọc tĩnh**, phân tích 3 task, dependency DAG và cost receipts nếu sẵn; chọn task có ROI lớn nhất, thử thay đổi nhỏ và **chỉ chạy/verifier các candidate mới**. Score dự phóng không thay thế E4.
 - **Plan hiện hành:** [v6](IMPROVEMENT_PLAN.md). Không thực hiện lại P0-L/A0e của v5 chỉ để chứng minh 31.67924.
+
+## A0e-static — Đã audit notebook 31.67924 do người dùng upload · 20/11/2026
+
+- **File:** `gift-from-thembones-vqcc-31-67924.ipynb`, 22 cells, SHA256 `52c90d69f47750ca397a70ae2244444034b75af7068a856583b1747e3fa81703`. **Read-only audit**; không chạy Kaggle/verifier, không tạo candidate mới.
+- **Phát hiện chính:** notebook là **packer + hash checker + stored verifier receipts**, **không phải generator**. `RUN_VERIFY=False` theo mặc định. Generator nằm ở [milestone generators](https://www.kaggle.com/datasets/danishlynxthembones/vqcc-thembones-milestone-generators), mạch đã compile nằm ở [milestone set](https://www.kaggle.com/datasets/danishlynxthembones/vqcc-thembones-milestone-set). Generator dataset theo notebook còn thiếu base kit DQI và phụ thuộc folder layout.
+- **Stored receipts cho scoring ticket `r46zd20Aa`:** invsqrt Q39, cost 63,055.04, 1,379.375 Toffoli/shot, 33 rotations, worst error/tolerance 0.99955454; DQI Q901, T≈343,998, cost ≈3.326690e11, 0/0 errors trên 102,400 shots ở mỗi salt; chemistry Q405, T13,436, cost 255,384,620.97, `W=(9,127,46)`, 15 loaders, errors 19.9959/19.9992 mHa.
+- **DQI reroll:** `r46zd20Aa`, `r46zd20Af`, `r46zd20Ag` khác **INFO_TAG** và SHA/seed, **không khác gate**; không phải cải thiện tài nguyên. `submission.zip` = ticket `r46zd20Aa`, 18 members.
+- **Hash được notebook khai báo:** invsqrt `c639a045edc88aedbe87a7befb716ae89fa3e2ad3227e3b3568787d7b104745c`, DQI scoring `859ff092df1a45fc48088b12eda6a36e0fe8d2be9b92c52aa6d4ee1033af6ebc`, chemistry NPZ `e05fb18f808e410ff126d68b8415e6fd4b33712760f35f90412e96ba6a331f73`. **Chưa rehash raw KMB/NPZ độc lập.**
+- **Mục tiêu mới do người dùng chốt: 32+**, cost-product phải ≤0.97022917 baseline. Priorities: invsqrt exact resource screen; chemistry **exact NPZ** loader Toffoli screen; DQI dependency-gated. Không rerun original.
+- **Báo cáo:** [THEMBONES_3167924_AUDIT.md](THEMBONES_3167924_AUDIT.md). **Chưa có** local candidate, fresh verifier run, new ZIP hay new public score. Giữ E4 31.67924.
 
 ## A0e — ThemBones frontier notebook 31.67924 · 20/11/2026 (LỊCH SỬ TRƯỚC KHI USER CONFIRM)
 
