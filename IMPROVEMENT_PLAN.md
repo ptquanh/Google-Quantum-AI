@@ -1,4 +1,297 @@
-# Kế hoạch kỹ thuật v2 — từ 28.24094 lên 30+
+# Kế hoạch kỹ thuật v3 — Google Quantum AI QCC: 28.24094 → 30+
+
+**Ngày cập nhật:** 20/11/2026 · **Trạng thái:** ACTIVE PLAN · **Mục tiêu:** Public LB ≥30.00, đồng thời kiểm soát rủi ro private salt.  
+**Nguồn trạng thái bắt buộc:** [EXPERIMENT_LOG.md](EXPERIMENT_LOG.md) · **Quy tắc agent:** [AGENTS.md](AGENTS.md) · **Notebook best:** [28.24094.ipynb](notebooks/best/28.24094.ipynb).  
+**Phạm vi:** Đây là kế hoạch, KHÔNG phải bằng chứng rằng các hướng v3 đã chạy. Kế hoạch v2 và các phiên bản trước được giữ nguyên trong phần lịch sử cuối file để truy vết; **chỉ v3 là chỉ dẫn triển khai hiện hành**.
+
+> **Quyết định v3:** Giữ nguyên baseline 28.24094; sửa lỗi diễn giải trục R/B của A0b; hoàn tất kiểm chứng Maoxin A0c; sàng lọc shape chemistry (R,B,C), DQI convert-free quotient và invsqrt parity-divider trước khi đầu tư compiler lớn. Không tiếp tục lặp lại 43Q affine/quadratic, W-only refit hay các J-sweep không có cost model.
+
+## 0. Bản đồ bằng chứng và các thay đổi so với v2
+
+| Nội dung | Trạng thái tại 20/11/2026 | Quyết định |
+|---|---|---|
+| Portfolio 28.24094 | **Public score được người dùng xác nhận**; local GM 28.2409631759 | Giữ làm baseline và fallback bất biến |
+| Chemistry A0 structural | **PASS** 16/16 member, 15/15 loader parse | Không lặp lại structural audit |
+| Chemistry A0b full-family replay | **PASS** 2 salt, 78,080 shots/salt, 1,220×75 words và 15 slices khớp | Giữ bằng chứng replay; **sửa diễn giải axes** trước khi dùng cost model |
+| A0b trục R/B trong report/plan v2 | **Sai nhãn**: U/W được gọi (B,R,*) thay vì (R,B,*) | Sửa notebook/report, thêm official-resource assertion |
+| Maoxin 28.24377 | **Public của tác giả khác**, local upstream 28.2437834; chưa là best của đội | A0c kiểm chứng hybrid theo từng task |
+| Invsqrt 43Q affine/quadratic | 2,932 gaps, relaxed MILP ≥107 CCX > budget 20; không có 43Q candidate | **NO-GO** với representation cũ |
+| DQI tensor v60 | Smoke 32/400 families trên SHA v60 khác baseline hiện tại | Không suy rộng; chỉ tái dùng nếu fingerprint khớp |
+| Chemistry refit C43/C42 cũ | Thiếu receipt định lượng đầy đủ trên baseline hiện tại | Hạ ưu tiên, không coi là thất bại tổng quát |
+| Public chemistry shape/decoder research | **Community hypothesis**, chưa xác minh độc lập trên artifacts của đội | Screen ngắn, có ngưỡng GO/NO-GO |
+| Điểm 30+ | **Mục tiêu**, chưa có submission của đội đạt | Không ghi projected GM là verified/public |
+
+### 0.1. Phân cấp độ tin cậy
+
+- **E0 – ý tưởng:** discussion, notebook bên ngoài, claim của tác giả, mô hình lý thuyết chưa tái lập.
+- **E1 – static-screen:** kiểm shape, width, lower bound, cost model, synthesis nhỏ; chưa có equivalence.
+- **E2 – equivalence:** exact truth table/word/phase/cleanup hoặc official full-family replay trên đúng bytes.
+- **E3 – official-verified:** official verifier PASS trên candidate cuối, cost và SHA đầy đủ; ít nhất salt mặc định và salt kiểm chứng đã chọn.
+- **E4 – submitted-public:** người dùng thực sự nộp và xác nhận điểm public.
+
+**Không được nâng E0/E1 lên E3 hoặc E4.** Mọi bảng ước tính cần ghi rõ cost model, giả định, salt và mức bằng chứng. Không khẳng định đã đọc toàn bộ Kaggle public notebooks nếu chỉ có nguồn tóm tắt/lineage.
+
+## 1. Baseline bất biến và mục tiêu định lượng
+
+| Task | Artifact | Q | Official default-salt cost | Secondary-salt cost |
+|---|---|---:|---:|---:|
+| invsqrt | manwithacat-150k · SHA256 `acc7b9c86b4f65c0204194779a85d2c6b6631538316ffab2091c416a178f60a0` | 44 | 74,361.66973599327 | Chưa có trong portfolio report |
+| dqi | manwithacat-150k · SHA256 `f6b555a64f5924254bb8478c7f95179f49aa1383434c2e8e9b692cde1c44c76b` | 890 | 345,118,737,157.6359 | 346,703,820,210.0891 |
+| dfthcsos | team-v60 · 15 ANGLE + NPZ | 427 | 294,642,169.5116752 | 294,642,169.5116752 |
+
+- Baseline local GM: **28.240963175903506**; public của đội: **28.24094**.
+- ZIP đã nộp: SHA256 `63af428340c43c415712039020d5db709fd0b379692c0badbc476aa43e4e4215`; **18 member**.
+- NPZ chemistry: SHA256 `6ef06081cb9c5752ee7235c86d480ddfc5db027f01e5d5d66a544dbda85d1958`.
+- Chemistry baseline: **T=14,706**, ANGLE **4,022 Toffoli/pass** (tổng 15 loaders, không phải từng loader), ANGLE forward+reverse **8,044**, non-ANGLE **6,662**, lambda_eff **46.921562629...**, Q=427.
+- DQI baseline secondary salt có **1 value error / 0 phase error**, mặc định **0/0**; candidate phải so trên cùng salt và shots.
+
+Điểm là trung bình nhân các improvement ratios, nên với cost ratios mới/cũ `r_inv, r_dqi, r_chem`:
+
+\[
+GM_{new}=\frac{28.240963175903506}{(r_{inv}r_{dqi}r_{chem})^{1/3}}
+\]
+
+Để đạt 30, phải có `r_inv × r_dqi × r_chem ≤ 0.8342087664448359`.
+
+- Chỉ cải thiện **một** task: giảm cost ≥**16.5791%**.
+- Cải thiện **đều ba** task: giảm cost ≥**5.8635% mỗi task**.
+- Không cộng trực tiếp các % cải thiện GM.
+
+| Kịch bản giả định (không phải kết quả) | r_inv | r_dqi | r_chem | GM dự phóng |
+|---|---:|---:|---:|---:|
+| Chỉ DQI −16.58% | 1.000 | 0.8342 | 1.000 | ≈30.00 |
+| Invsqrt −2.1%, chemistry −14.9% | 0.979 | 1.000 | 0.851 | ≈30.013 |
+| Invsqrt −3%, DQI −8%, chemistry −7% | 0.970 | 0.920 | 0.930 | ≈30.051 |
+| Invsqrt −3%, DQI −5%, chemistry −10% | 0.970 | 0.950 | 0.900 | ≈30.058 |
+| Mỗi task −5% | 0.950 | 0.950 | 0.950 | ≈29.727 |
+
+Các kịch bản là **target budgeting**, không phải xác suất thành công. Với bất kỳ receipt mới nào, tính lại bằng cost thật, kể cả penalty DQI `R(epsilon_+)`.
+
+## 2. P0 — Sửa contract, bảo vệ baseline, kiểm chứng artifact donor
+
+### P0a / A0b-fix — Chemistry axis contract (BLOCKER)
+
+**Notebook cần sửa:** [qcc-150k-chemistry-semantic-mapping.ipynb](notebooks/experiments/qcc-150k-chemistry-semantic-mapping.ipynb); sửa cả JSON/report nếu đã xuất. **Không sửa 15 KMB/NPZ.**
+
+**Official source contract** (kiểm bằng `SubmissionInputs.num_vectors`, `load_inputs`, `SpinFreeData_V1` và `heuristic_costs` trong verifier):
+- `U.shape = (8,143,76) = (R,B,N)`.
+- `W.shape = (8,143,44) = (R,B,C)`.
+- `H2_I.shape = (8,44) = (R,C)`.
+- **R=8, B=143, C=44, N=76**; `N+R*B=1,220`; `N−1=75=15×5`; `J=5, K=15, brot=8`.
+- A0b cũ ghi **B=8, R=143**: do tích `R×B` giao hoán, 1,220 address và replay words vẫn khớp, **nhưng official state-preparation cost và shape sweep sẽ sai nếu dùng nhãn đảo**.
+- Official cost sanity: `T=14,706`, `Q=427`; state-prep/Givens T=6,662; ANGLE forward+reverse=8,044. Cấu hình đảo R/B không được phép dùng để dự báo.
+
+**Checklist bắt buộc:**
+1. Đọc NPZ và assert exact shapes/axis order theo official verifier, không chỉ kiểm tích `R×B`.
+2. Dùng trực tiếp official `load_inputs` và `heuristic_costs` hoặc `SpinFreeData_V1` trên đúng `R,B,C,N,brot`; assert resource tuple với receipt.
+3. Giữ 2-salt official family replay 1,220×75, 15/15 slices, 78,080 shots/salt đã PASS; chỉ rerun nếu thay source/report logic cần xác nhận.
+4. Cập nhật status thành `semantic_replay_pass_axis_corrected`; ghi rõ outer `verify.verify` **chưa chạy mới**.
+5. Thêm regression test fail khi cố truyền `(R,B)=(143,8)` hoặc khi resource không khớp.
+6. Ghi notebook commit/blob SHA, run_id và report hash vào EXPERIMENT_LOG sau khi **chạy lại**; trước đó giữ trạng thái `pending_fix`.
+
+**Gate:** không cho phép chemistry shape screen/loader cost model sử dụng report A0b cũ làm ground truth về R/B.
+
+### P0b / A0c — Comparative audit Maoxin 28.24377
+
+**Nguồn:** [Maoxin QCC 28.24 chemistry loaders](https://www.kaggle.com/code/maoxin123/qcc-28-24-4-022-toffoli-chemistry-loaders). **Không thay baseline theo tên notebook hoặc public score của tác giả.**
+
+- Invsqrt candidate SHA `d0a9a694fe04e17c50339dca2352ea45066fb11a09f05d606ae645780d5449db`, upstream cost 74,339.709162.
+- DQI candidate SHA `edcf0e622ae130ca7f2faa88d816a380c400c1dc688fba119e485db734b8c425`, upstream cost 345,116,150,327.713.
+- Chemistry candidate cost **294,643,137.733571 > 294,642,169.5116752**, T/Q không đổi; **không dùng chemistry refit của Maoxin** trong hybrid đầu.
+- 14/15 ANGLE KMB giống v60; loader `angle_k_2` khác đúng 1 hash; không lẫn manifest.
+
+**Chạy lần lượt:** Maoxin invsqrt + baseline 17 member; Maoxin DQI + baseline 17 member; hybrid Maoxin invsqrt + DQI + **v60 chemistry**. Mỗi bước ghi hashes, official verifier, default/secondary salt, error counts, cost, GM và ZIP SHA. Invsqrt phải kiểm exact full domain/official shots, không chấp nhận markdown claim. Chỉ đổi best khi đội thực sự nộp public score mới.
+
+**Gate:** nếu không cải thiện official cost/robustness thì giữ 28.24094; không trì hoãn P1 chỉ vì A0c chưa có candidate.
+
+## 3. P1 — Discovery sớm, ưu tiên thay đổi kiến trúc
+
+Chạy **ba screen độc lập**, có thể song song khi P0a đã sửa; không triển khai full KMB trước khi vượt ngưỡng sàng lọc. Thời gian dưới đây là **ngân sách thử nghiệm**, không phải ước lượng chắc chắn của Kaggle.
+
+### P1-CHEM / C0 — Shape feasibility + banked-QROM cost screen (ưu tiên cao)
+
+**Notebook mới:** `notebooks/experiments/qcc-v3-chem-shape-screen.ipynb`.  
+**Giả thuyết E0:** thay shape `(R,B,C)` có thể giảm address domain và state-prep cost, trong khi giữ khả năng xấp xỉ. Nghiên cứu community về `(3,129,118)` và ceiling ≈1.32× chỉ là **giả thuyết/upper-bound theo mô hình**, chưa phải candidate đã PASS.
+
+**Cơ sở:** rank hữu hiệu có thể bị chặn bởi `R×min(B,C)`. Baseline `(8,143,44)` cho rank bound 352, address `76+8×143=1,220`. Shape `(3,129,118)` có rank bound 354, address **463**; đây là **screen đại số**, không chứng minh sai số <20 mHa. Community báo cáo spectral floor gần 19.86 mHa cho một ngưỡng rank, **rất sát giới hạn 20 mHa**, nên rủi ro không đủ margin sau lượng tử hóa là cao.
+
+**Grid phải thử, không chỉ một shape:**
+
+| R | B | C | Rank upper bound | Address N+RB |
+|---:|---:|---:|---:|---:|
+| 8 | 143 | 44 | 352 | 1,220 (baseline) |
+| 8 | 129 | 44 | 352 | 1,108 |
+| 7 | 129 | 52 | 364 | 979 |
+| 6 | 129 | 60 | 360 | 850 |
+| 5 | 129 | 72 | 360 | 721 |
+| 4 | 129 | 90 | 360 | 592 |
+| 3 | 129 | 118 | 354 | 463 |
+
+B=129 là điểm khảo sát, **không mặc định tối ưu**; nếu official state-prep cost có bước nhảy theo B, mở grid hẹp quanh 128/129/143 và quanh các power-of-two boundaries. Kiểm lại điều kiện B/C/rank trong official verifier trước khi khởi chạy optimizer.
+
+**Quy trình screen:**
+1. P0a PASS, load đúng baseline NPZ và official FeMoCo data. Tính `SpinFreeData_V1` cho từng shape, chi tiết outer/inner state-prep T/Q và Givens T.
+2. Đánh giá lower bound xấp xỉ (SVD/rank bound), sau đó quick continuous refit warm-start; **không** gọi shape là feasible chỉ vì rank bound đủ.
+3. Kiểm `error_1`, `error_2` theo official code, `E_gap`, lambda_eff, float32/quantization sensitivity; giữ margin an toàn dưới 20 mHa, không tối ưu đúng sát 20.
+4. Đo address width `ceil(log2(N+RB))`, word width brot, register contract và giới hạn **128 qubit/ANGLE loader**.
+5. Xét J=5, J=8, J=10 **nếu** interface cho phép; với R3/B129 có selection ≥9 qubit và brot=8, **J=15 cần ít nhất 9+120=129 qubit chỉ cho selection+word, bất khả thi trước cả ancilla**. Không đưa J=15 vào compiler ở brot=8. J=10 còn tối đa 39 qubit cho phần khác, chỉ là screen.
+6. Ước lượng loader T **bằng circuit compiler/cost model có kiểm chứng**, không thay bằng textbook QROM rồi tuyên bố lợi ích. Đếm forward+reverse, Q của whole block và lambda_eff.
+7. Tính `C_new/C_baseline`; xếp hạng **sau** khi có margin và loader width feasibility. Chọn tối đa 2 shapes để chuyển P2.
+
+**GO:** có ít nhất 1 shape với quantized accuracy đủ margin, legal ANGLE width, projected official-style cost **≥3% thấp hơn chemistry baseline** và có lộ trình loader synthesis rõ ràng.  
+**HOLD:** chỉ có lợi ích lý thuyết nhưng chưa có quantized accuracy/loader proof.  
+**NO-GO:** lower bound đã vượt tolerance, hoặc cost model không thể thắng dù loader tối ưu hợp lý.
+
+**Output:** `chem_v3_shape_screen.json`, `shape_grid.csv`, resource breakdown, accuracy margins, risk/assumptions, 2 finalists tối đa. Không tạo submission ZIP ở bước này.
+
+### P1-DQI / B13 — Convert-free quotient-phase feasibility
+
+**Notebook mới:** `notebooks/experiments/qcc-v3-dqi-quotient-screen.ipynb`.  
+**Giả thuyết E0:** thay một phần conversion/finish/uncompute bằng tính pha Boolean `Tr(a/b)` trực tiếp trên `GF(2^12)` có thể giảm T mà không tăng Q hoặc lỗi. Số lượng block và mục tiêu ≈15 AND/Toffoli từ community **phải được kiểm lại trên DQI SHA hiện tại**, không phải số đo đã xác minh của đội.
+
+1. Trích fingerprint và opcode/stage census từ **DQI baseline SHA f6b555...**; so với v60 trước khi dùng bất kỳ template nào.
+2. Viết classical reference quotient/trace trên GF(2^n), n=3,4,5,6; chứng minh đúng cho b=0/ngoại lệ và các miền đầu vào thực sự có thể xuất hiện.
+3. Search exact/near-exact multiplicative complexity; ghi AND, XOR, ancilla, inverse/cleanup cost, phase conventions. Kết quả n≤6 **không** là bằng chứng có construction tương tự n=12.
+4. Cost model cho n=12 phải bao gồm reversible scheduling, uncompute, Q² và `R(epsilon_+)`, không chỉ số AND của hàm.
+5. Prototype một occurrence KMB nếu screen có lợi; kiểm exact function/phase/inverse; mới mở rộng sau khi xác minh số occurrences thực sự khớp.
+
+**GO:** có construction có chứng minh hoặc cost model đủ chặt dự báo **≥5% DQI cost reduction** trên SHA hiện tại, hoặc tìm được đường khả thi tới mục tiêu ≈15 nonlinear operations/quotient với workspace hợp lệ.  
+**HOLD:** giảm AND ở n nhỏ nhưng không có scalable construction n=12.  
+**NO-GO:** estimated total Q²×T×R không giảm hoặc overhead cleanup lớn hơn saving.
+
+**Output:** `dqi_v3_quotient_screen.json`, exact small-field tests, stage census, proof notes, GO/NO-GO. Không ghi "16.6% DQI achieved" trước official receipt.
+
+### P1-INV / I0 — Parity-divider / alternative arithmetic screen
+
+**Notebook mới:** `notebooks/experiments/qcc-v3-invsqrt-parity-screen.ipynb`.  
+**Giả thuyết E0:** parity-based quotient schedule hoặc representation số học khác có thể giảm cleanup/uncompute hay qubit, thay vì lặp 43Q affine/quadratic.
+
+1. Audit đúng invsqrt SHA `acc7b9c86...`, 44Q; lấy error margin và official gate pricing của chính artifact này.
+2. Xây classical exact parity-divider hoặc alternative arithmetic; test trên toàn miền x=1..3,133,452 bằng fixed-point/integer proof, giữ đúng phase tolerance `2^-24/sqrt(x)` turns.
+3. Profile tail rows, history bits, liveness, Toffoli-equivalent, rotations, ancilla và forward+inverse.
+4. Không dùng peak-live Q thay cho declared Q; nếu không thể giải phóng declared wire thì không có Q saving.
+5. So cost `Q×(Toffoli+T/4)` với 74,361.66973599327; kiểm worst-case x, margin, phase và measurement branches.
+
+**GO:** có circuit-level schedule với projected ≥2% cost reduction và exact arithmetic correctness; **NO-GO:** chỉ có arithmetic proof nhưng reversible cleanup tăng cost hoặc không thể giảm Q/T.  
+**Output:** `inv_v3_parity_screen.json`, arithmetic proof, stage resource table; chưa sinh submission.
+
+## 4. P2 — Compiler chỉ cho những screen vượt gate
+
+### P2-CHEM-A — Banked QROM + J/width-aware loader compiler
+
+**Notebook:** `notebooks/experiments/qcc-v3-chem-banked-qrom.ipynb`. Chỉ mở khi P1-CHEM GO.
+
+- Giữ đúng NPZ/word table của finalist; tạo output word theo official register layout, tree_edges và bit precision.
+- So ít nhất: textbook QROAM baseline, banked high/low address decomposition, shared-product/Gray-delta, XOR-difference, ancilla-aware scheduling.
+- Đo toàn bộ **K loaders**; forward+reverse; phase/HMR, scratch, selection restore, official T/Q. Không nhận CNOT-only saving nếu cost không đổi.
+- Kiểm width từng loader ≤128; test mọi address và cả 2 salt. Nếu đổi NPZ, không ghép loader cũ từ shape khác.
+- Tối ưu tổng cost sau factorization, không chỉ CCX/loader. Candidate không đạt quantized accuracy phải bị loại trước full verifier.
+
+### P2-CHEM-B — Multi-output XAG synthesis (nhánh độc lập)
+
+**Notebook:** `notebooks/experiments/qcc-v3-chem-xag.ipynb`. Mở bằng một **small-function benchmark** trước full compiler.
+
+- Exact/near-exact multi-output synthesis trên n=5–7, m=2–3; đo AND/Toffoli và cleanup, không chỉ XOR.
+- So với bilinear/ANF/ESOP trên cùng truth tables; tìm common nonlinear intermediates, 3-level cache và recompute-vs-store schedule.
+- Mốc community "268→195 AND" chỉ là **upside hypothesis**, không phải saving đã có.
+- **GO:** ≥5% Toffoli reduction trên benchmark đại diện với reversible cleanup hợp lệ, hoặc ≥15% saving trên small benchmark để biện minh full research. Nếu chỉ giảm CNOT, NO-GO cho mục tiêu score.
+- Triển khai 1–2 loader tốn nhất trước, rồi 15 loaders/shape finalist; official verifier mới quyết định.
+
+### P2-DQI — Quotient phase / algorithmic decoder
+
+Chỉ mở khi P1-DQI GO. Prototype KMB trên 1 block, chứng minh exact GF(2^12), branch/measurement/phase, uncompute và syndrome restoration. Mở rộng theo fingerprint occurrence. Nếu không đạt, nghiên cứu divsteps/half-GCD với classical reversible cost model; **không** chạy lại tensor v60 32/400 hoặc phép đổi cơ sở tuyến tính đã loại trừ mà không có hypothesis mới.
+
+### P2-INV — Parity compiler
+
+Chỉ mở khi P1-INV GO. Sinh KMB từ exact arithmetic proof, full-domain regression, HMR phase, scratch restoration, official invsqrt verifier 200,540,928 shots. Nếu 44Q vẫn thắng cost, chấp nhận; không ép 43Q.
+
+### P2-SECONDARY — Warm-start C44→C42/C40 và minor rewrites
+
+Chỉ sau các P1/P2 ưu tiên cao, hoặc khi chúng NO-GO. Giữ đúng axis (R,B,C), chạy warm-start, quantized accuracy và loader-compatible cost; dừng nếu không có margin. Không dành nhiều giờ cho W-only lambda refit, R7 không có accuracy evidence, CNOT-only DQI rewrites hoặc 43Q affine/quadratic cũ.
+
+## 5. P3 — Official verifier, portfolio và private-salt robustness
+
+**Mọi candidate đều đi qua các gate:**
+
+1. **Manifest:** load đúng baseline ZIP 18 members, SHA từng member; chỉ thay **một task** trong một notebook. Chemistry là 16 member (15 ANGLE + NPZ).
+2. **Legality:** KMB/NPZ schema hợp lệ, ANGLE ≤128 qubit, selection/output/phase/feedback/cleanup/ancilla contract đúng.
+3. **Exactness:** full-domain tests nơi có thể, GF/Boolean proof, forward+reverse, measurement branches, hash candidate bytes.
+4. **Verifier:** dùng official runtime đã pin, không sửa source/shot count/salt; chemistry 78,080 shots/salt, DQI 102,400 shots/salt, invsqrt 200,540,928 shots theo contract hiện tại.
+5. **Salt:** mặc định `""` và `"notebook-verification"`, so cùng baseline trên từng salt; DQI kiểm **value errors và phase errors riêng**, không chọn candidate overfit default. Có thể thêm salts stress-test, ghi rõ đó là bổ sung chứ không thay official.
+6. **Cost:** đọc trực tiếp cost verifier, T/Q/penalty, lambda_eff, error margin; tính lại local GM và so alt GM. **Không** dùng static CCX, CNOT, projected GM làm verified gain.
+7. **ZIP:** đúng `/kaggle/working/submission.zip`, đủ 18 members, manifest và ZIP SHA256. Nếu không PASS, fallback là **original 28.24094 bytes**.
+8. **Submission:** chỉ người dùng nộp Kaggle mới xác nhận public; cập nhật `notebooks/best/<score>.ipynb` và log sau xác nhận.
+9. **Licensing:** giữ LICENSE/NOTICE/attribution của nguồn public, pin upstream version/SHA, không nhập artifact trái rules.
+
+**Mức bằng chứng:** screen ≠ equivalent ≠ official_verified ≠ submitted_public. Không tự nâng status.
+
+## 6. Thứ tự triển khai cụ thể và ngân sách
+
+| Thứ tự | ID / notebook | Phụ thuộc | Ngân sách screen (đề xuất) | Điều kiện chuyển bước |
+|---:|---|---|---|---|
+| 0 | **P0a** A0b-fix notebook/report | baseline + official source | 30–90 phút | R/B đúng, cost assertions khớp |
+| 1 | **P0b** A0c Maoxin hybrid verification | baseline + donor bytes | theo verifier runtime | Candidate 2-salt PASS mới xét thay |
+| 2 | **P1-CHEM** shape feasibility | P0a | 2–4 giờ | quantized margin + resource/loader model GO |
+| 3 | **P1-DQI** quotient screen | baseline DQI | 2–4 giờ | scalable construction/cost model GO |
+| 4 | **P1-INV** parity screen | baseline invsqrt | 2–4 giờ | exact arithmetic + ≥2% projected gain |
+| 5 | **P2-CHEM-A/B** banked QROM/XAG | P1-CHEM GO | theo pilot | full loader proof + cost reduction |
+| 6 | **P2-DQI / P2-INV** | P1-DQI / P1-INV GO | theo pilot | exact KMB + official receipt |
+| 7 | **P3** verified portfolio assembly | ít nhất 1 P2 PASS | verifier budget | GM mới > best và salt robust |
+
+**Lưu ý:** P0b có thể chạy song song với P1-DQI/P1-INV nếu môi trường Kaggle cho phép; P1-CHEM phụ thuộc P0a. Không để A0c kéo dài vô hạn nếu donor artifacts thiếu source/receipt. Sau 1–2 screen không có GO, quay lại cập nhật hypothesis thay vì tăng random seed/budget mù quáng.
+
+### 6.1. Milestones đo bằng official receipts
+
+- **M1 ≥28.30:** có ít nhất một task giảm cost và full official receipt.
+- **M2 ≥28.50:** cải thiện có thể tái lập, không dựa vào default-salt noise.
+- **M3 ≥29.00:** ít nhất một thay đổi kiến trúc/shape/decoder thực sự thắng.
+- **M4 ≥30.00:** portfolio E3 đủ cả ba task, không regression; sau đó E4 public submission của đội.
+- **M5 private robustness:** kiểm nhiều salt, giữ fallback best trước deadline.
+
+Milestone không phải cam kết đạt được; chỉ cập nhật trạng thái khi có bằng chứng.
+
+## 7. Report schema, experiment registry và bàn giao agent
+
+**Bắt buộc với mỗi notebook mới:**
+- Markdown mở đầu: hypothesis, baseline SHA, source, E-level, screen GO/NO-GO, budget, acceptance.
+- Preflight: official verifier/kickmix/runtime hashes, data inputs, baseline 18-member manifest.
+- Deterministic seeds và run_id; log time, exceptions, search counts; không silently fallback.
+- Report JSON trong `/kaggle/working/`: `schema_version, run_id, task, notebook, source_license, baseline_manifest, candidate_sha, config, static_metrics, exactness, official_receipts_by_salt, errors_by_salt, gm_default, gm_alternate, decision, fallback_reason, output_zip_sha256`. Trường chưa chạy ghi `null` hoặc `not_run`.
+- Final Markdown: điều đã chứng minh, điều chưa chứng minh, reproduction steps, GO/NO-GO.
+
+**Registry cần tạo khi triển khai notebook tiếp theo:** `EXPERIMENT_REGISTRY.md` (hoặc CSV/JSON tương đương) với ID, hypothesis, baseline hash, candidate hash, source, status E0–E4, measured gain, GO/NO-GO, link report. Registry là index; [EXPERIMENT_LOG.md](EXPERIMENT_LOG.md) vẫn là nguồn lịch sử chuẩn.
+
+**Mọi agent mới:** đọc [AGENTS.md](AGENTS.md) → toàn bộ [EXPERIMENT_LOG.md](EXPERIMENT_LOG.md) → **phần v3 đang có hiệu lực** của file này → notebook/report liên quan. Không thực thi các phần "Lịch sử kế hoạch" như instructions hiện hành. Sau **thử nghiệm thực tế** cập nhật log/registry cùng notebook; sau **chỉ sửa plan** không được ghi thêm một kết quả thử nghiệm chưa chạy.
+
+## 8. Research references và mức độ xác minh
+
+- [Competition overview](https://www.kaggle.com/competitions/google-verifiable-quantum-circuit-compilation) và [Competition rules](https://www.kaggle.com/competitions/google-verifiable-quantum-circuit-compilation/rules): chuẩn cuối cùng.
+- [Official-style verifier source mirror](https://github.com/Inzainos/quantum-circuit-compilation/tree/main/verifiers/dfthcsos): dùng để **đối chiếu source contract**, nhưng runtime đã pin trên Kaggle mới là authoritative khi có khác biệt.
+- [Maoxin 28.24 donor notebook](https://www.kaggle.com/code/maoxin123/qcc-28-24-4-022-toffoli-chemistry-loaders): nguồn candidate, không phải score của đội.
+- [Public frontier others, 19/11](https://github.com/maxoubvd/google-quantum-ai/blob/main/Analysis/research/public_frontier_others_2026-11-19.md): tổng hợp claim, negative results và salt caveats của community; **không phải official verifier của đội**.
+- [Chemistry families](https://github.com/maxoubvd/google-quantum-ai/blob/main/Analysis/research/chemistry_families_2026-11-19.md), [DQI families](https://github.com/maxoubvd/google-quantum-ai/blob/main/Analysis/research/dqi_families_2026-11-19.md), [Invsqrt families](https://github.com/maxoubvd/google-quantum-ai/blob/main/Analysis/research/invsqrt_families_2026-11-19.md): nguồn để thiết kế screens, không được lấy projection làm kết quả.
+- [nasir26/vqcc-kaggle](https://github.com/nasir26/vqcc-kaggle): lineage, cost/salt robustness; đối chiếu SHA và licence trước khi reuse.
+
+## 9. Những hướng tạm đóng / không lặp lại
+
+| Family | Trạng thái | Điều kiện duy nhất để mở lại |
+|---|---|---|
+| Invsqrt 43Q affine/quadratic với budget 20 CCX | **NO-GO** | Representation mới, chứng minh lower bound thay đổi |
+| Chemistry W-only lambda refit | **DEPRIORITIZED** | Cost/accuracy model mới cho lợi ích định lượng |
+| Chemistry J-sweep thuần túy, không resource model | **NO-GO** | Có width/cost model official và bảng góc hợp lệ |
+| DQI CNOT-only compression | **NO SCORE GAIN** | Chứng minh Q/T/R giảm |
+| DQI tensor 32/400 v60 | **INCOMPLETE** | Re-profile current SHA và family khác thực sự |
+| Chemistry R7, C43/C42 cũ | **UNRESOLVED** | Fresh receipt trên đúng baseline, axis đúng |
+| Community "1.32× chemistry" và "15 Toffoli quotient" | **E0 HYPOTHESIS** | E1→E2→E3 chứng minh qua candidate của đội |
+
+---
+
+# Lịch sử kế hoạch v2 và cũ — chỉ dùng để truy vết
+
+> Toàn bộ nội dung bên dưới được giữ từ kế hoạch trước, bao gồm một số giả định **đã bị v3 sửa** (đặc biệt B=8/R=143 trong A0b). **Không dùng các phần lịch sử làm instruction chạy notebook mới.**
+
+
+# Kế hoạch kỹ thuật v2 (ARCHIVED) — từ 28.24094 lên 30+
 
 Cập nhật: **20/11/2026**  
 Repository: [ptquanh/Google-Quantum-AI](https://github.com/ptquanh/Google-Quantum-AI)  
