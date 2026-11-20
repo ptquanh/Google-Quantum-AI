@@ -4,14 +4,29 @@ Cập nhật: **20/11/2026**. Đây là nguồn đối chiếu của repo cho k�
 
 ## Trạng thái nhanh
 
+- **Lead ưu tiên mới A0e / ThemBones:** [Gift from ThemBones VQCC 31.67924](https://www.kaggle.com/code/danishlynxthembones/gift-from-thembones-vqcc-31-67924). **31.67924 chỉ được thấy trong tên/slug notebook**, chưa xác minh exact-version source/ZIP/receipt. [Snapshot leaderboard 19/11](https://github.com/Acceleratorer/quantum-circuit-compilation-clean/blob/d3512fa4b3f381f6cb60c241723d0797370f10c3/kaggle/snapshots/2026-11-19/google-verifiable-quantum-circuit-compilation-publicleaderboard-2026-11-19T10-32-23.csv) xác nhận ThemBones #2 với 31.64282. Chuyển v5 sang donor-first; chưa có local candidate hay ZIP mới.
 - **Best public mới của đội 28.24094**, người dùng xác nhận ngày 20/11/2026 đã chạy và nộp portfolio 150k. Run `portfolio-150k-fbb2ff9f44` có `status=verified_improvement`; report chọn invsqrt và DQI từ manwithacat-150k, chemistry từ team-v60. Tăng **0.00596** so với v60 28.23498 và **0.14608** so với baseline 28.09486. [Notebook đã nộp, lưu theo điểm](notebooks/best/28.24094.ipynb) · [Notebook thí nghiệm](notebooks/experiments/qcc-150k-portfolio-check.ipynb). ZIP tạo ra có SHA256 `63af428340c43c415712039020d5db709fd0b379692c0badbc476aa43e4e4215`.
 - **Mốc public trước đó 28.20027**, từ notebook frontier do người dùng xác nhận đã nộp ngày 19/11/2026. [Notebook frontier](notebooks/best/28.20027.ipynb).
 - **Mốc public hybrid 28.15096** — người dùng xác nhận ngày 18/11/2026 đã chạy và nộp. Tăng **0.05610** so với baseline 28.09486. [Notebook hybrid](notebooks/best/28.15096.ipynb).
 - **GM receipt của portfolio hiện tại:** 28.240963175903506 ở salt rỗng; **28.19785946409149** với cost DQI ở salt `notebook-verification`. Public score người dùng xác nhận là **28.24094**; report JSON để `public_score=null` vì không chứa dữ liệu nộp leaderboard.
 - P1A, P1B, P2A, P2B và P3A **chưa có bằng chứng tăng điểm public**. P2A có cải thiện local cực nhỏ, không thay đổi điểm hiển thị 28.09486.
 - **Chemistry A0 structural audit PASS** (`chem-a0-75c6602ac4`). A0b corrected full-family replay **PASS** (`chem-a0b-2acb0ae6ba`): both salts exact, 15/15 loader slices PASS, full 1,220×75 table exact, metrics match. However, the historical report/plan still contains a contradictory R/B label; keep P0a axis-contract assertions as a blocker for shape/cost modeling until a run explicitly asserts `R=8,B=143,C=44,N=76` and official resources. Outer `verify.verify` was not run; no fresh cost/score or ZIP change. New A0d Evgeny 28.24396 source audit is ahead of A0c Maoxin 28.24377; neither changes the team's best.
-- Mục tiêu tiếp theo **28.30**. Người dùng quan sát 28.15096 ở khoảng top 600 và 28.30 ở khoảng top 50 ngày 18/11. Thứ hạng thay đổi theo leaderboard.
+- Mục tiêu chính **30+**; 28.30 chỉ là mốc phụ lịch sử. Thứ hạng thay đổi theo leaderboard; ưu tiên A0e nếu có exact source/artifacts và official verification.
 - File nộp phải là **`/kaggle/working/submission.zip`**, đúng tên `submission.zip`. Một lượt chưa tạo được ZIP hoặc lỗi input không phải kết quả kiểm chứng.
+
+## A0e — ThemBones frontier notebook 31.67924 · 20/11/2026
+
+**Nguồn:** [Kaggle — Gift from ThemBones VQCC 31.67924](https://www.kaggle.com/code/danishlynxthembones/gift-from-thembones-vqcc-31-67924). **Độ tin cậy:** E0 đối với exact notebook version, source và task artifacts.
+
+- Điểm **31.67924** chỉ có trong URL/slug do người dùng gửi; chưa có receipt chứng minh version hiện tại đã đạt số đó. Snapshot [public leaderboard 19/11/2026](https://github.com/Acceleratorer/quantum-circuit-compilation-clean/blob/d3512fa4b3f381f6cb60c241723d0797370f10c3/kaggle/snapshots/2026-11-19/google-verifiable-quantum-circuit-compilation-publicleaderboard-2026-11-19T10-32-23.csv) xác nhận ThemBones #2 với **31.64282**; hai con số không được đồng nhất.
+- So với team best public 28.24094: headline +3.43830. Nếu cùng metric và 31.67924 đúng, `(28.2409631759/31.67924)^3 ≈ 0.7084582`, tức donor có cost-product thấp hơn ≈29.154%; mục tiêu 30+ cần product ≤0.8342087664. **Không có breakdown invsqrt/DQI/chemistry** nên chưa biết nguồn gain.
+- Đã thử truy cập URL notebook và Kaggle API công khai nhưng chưa lấy được exact source/output trong phiên này; GitHub code search chưa thấy bản mirror của notebook. Không suy đoán thuật toán từ tên.
+- **Không thay best:** team public E4 vẫn **28.24094**; baseline ZIP SHA256 `63af428340c43c415712039020d5db709fd0b379692c0badbc476aa43e4e4215` và 18 members giữ nguyên. Chưa có run_id, candidate hash, verifier receipts hoặc score mới.
+- **Ưu tiên A0e:** lấy đúng version `.ipynb`, `scriptVersionId`, metadata, `submission.zip` nếu có, receipts, các input dataset/notebook và license. Diff từng task với baseline. Chạy H_INV, H_DQI, H_CHEM (chemistry thay **nguyên nhóm** NPZ+loaders), sau đó kết hợp các task PASS. Kiểm default/secondary/stress salts và private-salt risk.
+- Nếu source+ZIP có: GO forensic audit; chỉ ZIP: audit artifact có điều kiện license/rules; chỉ source: reproduce generator; chỉ URL: `blocked_source_missing`, tiếp tục P0a/P1 độc lập.
+- Đầu ra cần tạo **sau khi có artifact**: `thembones_3167924_intake.json`, `thembones_3167924_task_manifest.csv`, `thembones_3167924_lineage.md`, `thembones_3167924_ablation.json` và official receipts. Không tự ghi PASS khi chưa chạy.
+
+**Kế hoạch đang có hiệu lực:** [IMPROVEMENT_PLAN.md v5](IMPROVEMENT_PLAN.md), nhánh P0-L/A0e.
 
 ## A0d — External frontier lead: Evgeny Dvorkin 28.24396 · 20/11/2026
 
