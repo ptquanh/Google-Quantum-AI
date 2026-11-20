@@ -187,7 +187,11 @@ Không để notebook im lặng khi search hết thời gian, exception hoặc f
 
 **Ưu tiên triển khai đầu tiên.** Chemistry là task duy nhất trong portfolio 28.24094 được giữ nguyên từ v60; vì vậy đây là nơi còn khoảng trống nghiên cứu rõ ràng. Tuy nhiên, các phép rewrite cục bộ đã thử không có CCX reduction. Hướng mới phải thay đổi cách tổng hợp lookup, chia sẻ biểu thức hoặc cấu trúc QROM, không lặp lại cùng phép affine rewrite.
 
-### A0. Notebook audit — qcc-150k-chemistry-structure-audit.ipynb
+### A0. Notebook audit — qcc-150k-chemistry-structure-audit.ipynb (implemented; Kaggle run pending)
+
+**Implementation status (20/11/2026):** notebook đã được commit tại [qcc-150k-chemistry-structure-audit.ipynb](notebooks/experiments/qcc-150k-chemistry-structure-audit.ipynb), 10 cells / 9 code cells. Đây là audit read-only: nạp baseline, xác minh 16 SHA chemistry, parse KMB v2, inventory NPZ, phân tích tree_edges, tạo profile CSV/JSON và fingerprint official verifier. Notebook mặc định không chạy lại verifier dài; có thể bật RUN_OFFICIAL_VERIFIER sau khi gắn competition data.
+
+Notebook chỉ được xem là **đã triển khai code, chưa thực thi trên Kaggle**. Chưa có run_id, chemistry_audit.json thực tế hoặc verifier receipt mới. Nó chỉ tái sử dụng historical 1,220-address replay khi 16 member SHA khớp đúng v60. Nếu không tìm được official source để chứng minh trục R/B/C hoặc angle-loader/tree-edge pairing, report phải để unresolved và A1 bị khóa cho tới khi bổ sung phân tích A0b; không tự suy ra J/K từ tên file hoặc phép chia đều.
 
 **Mục tiêu:** hiểu chính xác 15 ANGLE KMB và NPZ của baseline hiện tại trước khi thiết kế compiler.
 
@@ -219,7 +223,9 @@ Không để notebook im lặng khi search hết thời gian, exception hoặc f
 - 15/15 loader parse thành công.
 - Interface và mapping angle/word được xác định.
 - Tái lập resource baseline hoặc chỉ rõ khác biệt với receipt cũ.
-- Có ranking loader theo Toffoli, qubit và phần trăm đóng góp vào T toàn block.
+- Có ranking loader theo static CCX/CCZ/CSWAP và qubit; không gán static gate count thành official T.
+- Có mapping angle-loader/tree-edge và trục R/B/C được xác nhận bằng official source hoặc được đánh dấu unresolved kèm bước A0b cụ thể.
+- Có historical replay/receipt cùng artifact SHA hoặc official verifier mới PASS; không coi cấu trúc parse thành công là bằng chứng semantic equivalence.
 
 **Không được:** sửa loader trong A0; không suy ra J từ 75/15 rồi dùng ngay làm cấu hình compiler.
 
