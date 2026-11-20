@@ -1,10 +1,10 @@
-# Kế hoạch kỹ thuật v3 — Google Quantum AI QCC: 28.24094 → 30+
+# Kế hoạch kỹ thuật v4 — Google Quantum AI QCC: 28.24094 → 30+
 
 **Ngày cập nhật:** 20/11/2026 · **Trạng thái:** ACTIVE PLAN · **Mục tiêu:** Public LB ≥30.00, đồng thời kiểm soát rủi ro private salt.  
-**Nguồn trạng thái bắt buộc:** [EXPERIMENT_LOG.md](EXPERIMENT_LOG.md) · **Quy tắc agent:** [AGENTS.md](AGENTS.md) · **Notebook best:** [28.24094.ipynb](notebooks/best/28.24094.ipynb).  
-**Phạm vi:** Đây là kế hoạch, KHÔNG phải bằng chứng rằng các hướng v3 đã chạy. Kế hoạch v2 và các phiên bản trước được giữ nguyên trong phần lịch sử cuối file để truy vết; **chỉ v3 là chỉ dẫn triển khai hiện hành**.
+**Nguồn trạng thái bắt buộc:** [EXPERIMENT_LOG.md](EXPERIMENT_LOG.md) · **Registry:** [EXPERIMENT_REGISTRY.md](EXPERIMENT_REGISTRY.md) · **Quy tắc agent:** [AGENTS.md](AGENTS.md) · **Notebook best:** [28.24094.ipynb](notebooks/best/28.24094.ipynb).  
+**Phạm vi:** Đây là kế hoạch, KHÔNG phải bằng chứng rằng các hướng v4 đã chạy. v3 được lưu trong Git history tại commit [f581ca4](https://github.com/ptquanh/Google-Quantum-AI/commit/f581ca4be74610b352a2b8c8686a23ced1e40c8b); v2 và các phần cũ bên dưới chỉ để truy vết. **Chỉ v4 là chỉ dẫn triển khai hiện hành**.
 
-> **Quyết định v3:** Giữ nguyên baseline 28.24094; sửa lỗi diễn giải trục R/B của A0b; hoàn tất kiểm chứng Maoxin A0c; sàng lọc shape chemistry (R,B,C), DQI convert-free quotient và invsqrt parity-divider trước khi đầu tư compiler lớn. Không tiếp tục lặp lại 43Q affine/quadratic, W-only refit hay các J-sweep không có cost model.
+> **Quyết định v4:** Giữ nguyên baseline 28.24094; tiếp tục khóa P0a về contract trục R/B; thêm A0d để forensic-audit notebook Evgeny 28.24396 trước khi dùng bất kỳ artifact nào; giữ A0c Maoxin 28.24377 như nhánh donor độc lập; sau đó mới sàng lọc chemistry shape, DQI quotient và invsqrt parity-divider. Không thay best theo headline score và không lặp lại 43Q affine/quadratic, W-only refit hay J-sweep thiếu cost model.
 
 ## 0. Bản đồ bằng chứng và các thay đổi so với v2
 
@@ -14,6 +14,7 @@
 | Chemistry A0 structural | **PASS** 16/16 member, 15/15 loader parse | Không lặp lại structural audit |
 | Chemistry A0b full-family replay | **PASS** 2 salt, 78,080 shots/salt, 1,220×75 words và 15 slices khớp | Giữ bằng chứng replay; **sửa diễn giải axes** trước khi dùng cost model |
 | A0b trục R/B trong report/plan v2 | **Sai nhãn**: U/W được gọi (B,R,*) thay vì (R,B,*) | Sửa notebook/report, thêm official-resource assertion |
+| Evgeny 28.24396 | **Điểm do người dùng báo**; exact version/source ZIP/receipt chưa có trong repo; không phải best của đội | A0d forensic audit; không adopt trước khi có member hashes và official receipts |
 | Maoxin 28.24377 | **Public của tác giả khác**, local upstream 28.2437834; chưa là best của đội | A0c kiểm chứng hybrid theo từng task |
 | Invsqrt 43Q affine/quadratic | 2,932 gaps, relaxed MILP ≥107 CCX > budget 20; không có 43Q candidate | **NO-GO** với representation cũ |
 | DQI tensor v60 | Smoke 32/400 families trên SHA v60 khác baseline hiện tại | Không suy rộng; chỉ tái dùng nếu fingerprint khớp |
@@ -91,7 +92,33 @@ Các kịch bản là **target budgeting**, không phải xác suất thành cô
 
 **Gate:** không cho phép chemistry shape screen/loader cost model sử dụng report A0b cũ làm ground truth về R/B.
 
-### P0b / A0c — Comparative audit Maoxin 28.24377
+### P0b / A0d — Forensic audit notebook Evgeny Dvorkin 28.24396
+
+**Nguồn:** [Google Quantum AI | Deep EDA with Analogies](https://www.kaggle.com/code/evgendvorkin/google-quantum-ai-deep-eda-with-analogies). **Điểm 28.24396 do người dùng báo; chưa xác nhận độc lập bằng exact-version output/receipt.** Baseline của đội vẫn là 28.24094.
+
+**Trạng thái ban đầu: E0 / source-pending.** URL Kaggle xác định đúng notebook, nhưng phần source/output của phiên bản hiện tại không được trích xuất trong lần audit này. Một bản mirror lịch sử [V24 trên GitHub](https://github.com/tobiasoberrauch/quantum/blob/main/docs/learn/00_foundation/notebooks/google-quantum-ai-deep-eda-with-analogies.ipynb) ghi source checkpoint 25.14772; đó **không phải** bằng chứng cho artifact 28.24396 và không được dùng thay cho phiên bản hiện tại. Các analogy Factory/City/Kitchen và EDA có giá trị giải thích, nhưng không tự chứng minh circuit-cost reduction.
+
+**Khoảng cách score:** 28.24396 − 28.24094 = **0.00302** (khoảng **0.01069%** so với best đội). So với Maoxin 28.24377 chỉ hơn **0.00019**. Chênh lệch nhỏ này khiến việc tìm đúng artifact/task-level cost quan trọng hơn việc sao chép toàn bộ notebook.
+
+**Audit bắt buộc — không chạy lại notebook mù trước khi đọc source:**
+1. Pin đúng Kaggle scriptVersionId, version number, timestamp, và phân biệt rõ Public Score, Best Score, local GM hay projected GM.
+2. Lấy source .ipynb của đúng version cùng output ZIP/receipt. Ghi input notebook/dataset versions, output path, ZIP SHA256 và mọi license/NOTICE.
+3. Parse notebook thành các nhóm: EDA/visualization, portfolio assembly, artifact generation, verifier execution, và result reporting. Tách insight/analogy khỏi thay đổi circuit thực sự.
+4. Unpack ZIP và lập manifest đủ **18 members**. So SHA từng member với baseline 28.24094; xác định chính xác task nào thay đổi, nguồn gốc và contributor của từng artifact.
+5. Đọc task-level costs, Q/T, DQI value/phase errors, chemistry E_gap/lambda_eff, invsqrt phase margin. Không suy ngược cost từng task từ public GM nếu thiếu receipt.
+6. Chỉ với task có bytes khác baseline: chạy one-task A/B trên đúng portfolio 28.24094. Invsqrt dùng full-domain official verifier; DQI chạy default + notebook-verification và tối thiểu 3 stress salts bổ sung (ghi rõ là stress-test); chemistry kiểm 16-member manifest, axis contract R=8,B=143,C=44,N=76, full-family replay và outer verifier.
+7. Giữ nguyên 17/18 members còn lại trong từng ablation; tính lại official-style GM từ receipt. So sánh với A0c Maoxin theo cùng verifier version, salts và baseline.
+8. Kiểm tra attribution/license và khả năng tái lập generator. Nếu chỉ có compiled bytes, vẫn có thể làm A/B artifact audit nhưng không được tuyên bố đã tái lập thuật toán/generator.
+
+**Output:** evgeny_2824396_audit.json, evgeny_2824396_member_manifest.csv, evgeny_2824396_lineage.md, và one-task verifier receipts nếu có.
+
+**GO:** có exact-version source + output ZIP/receipt; ít nhất một task khác baseline; task-level cost giảm thật; official verifier PASS trên đúng bytes và salt gates; không regression ở các task còn lại.  
+**HOLD:** có public score nhưng thiếu exact version, ZIP, receipt hoặc provenance.  
+**NO-GO:** 28.24396 là score cũ/không trùng version, chỉ là projected score, hoặc candidate không thắng khi A/B trên baseline hiện tại.
+
+**Không chặn P1:** nếu sau một vòng yêu cầu vẫn không có exact source/output, ghi blocked_source_missing, không đoán circuit và tiếp tục P1-DQI/P1-INV; P1-CHEM chỉ chờ P0a axis contract.
+
+### P0c / A0c — Comparative audit Maoxin 28.24377
 
 **Nguồn:** [Maoxin QCC 28.24 chemistry loaders](https://www.kaggle.com/code/maoxin123/qcc-28-24-4-022-toffoli-chemistry-loaders). **Không thay baseline theo tên notebook hoặc public score của tác giả.**
 
@@ -230,15 +257,16 @@ Chỉ sau các P1/P2 ưu tiên cao, hoặc khi chúng NO-GO. Giữ đúng axis (
 | Thứ tự | ID / notebook | Phụ thuộc | Ngân sách screen (đề xuất) | Điều kiện chuyển bước |
 |---:|---|---|---|---|
 | 0 | **P0a** A0b-fix notebook/report | baseline + official source | 30–90 phút | R/B đúng, cost assertions khớp |
-| 1 | **P0b** A0c Maoxin hybrid verification | baseline + donor bytes | theo verifier runtime | Candidate 2-salt PASS mới xét thay |
-| 2 | **P1-CHEM** shape feasibility | P0a | 2–4 giờ | quantized margin + resource/loader model GO |
-| 3 | **P1-DQI** quotient screen | baseline DQI | 2–4 giờ | scalable construction/cost model GO |
-| 4 | **P1-INV** parity screen | baseline invsqrt | 2–4 giờ | exact arithmetic + ≥2% projected gain |
-| 5 | **P2-CHEM-A/B** banked QROM/XAG | P1-CHEM GO | theo pilot | full loader proof + cost reduction |
-| 6 | **P2-DQI / P2-INV** | P1-DQI / P1-INV GO | theo pilot | exact KMB + official receipt |
-| 7 | **P3** verified portfolio assembly | ít nhất 1 P2 PASS | verifier budget | GM mới > best và salt robust |
+| 1 | **P0b** A0d Evgeny 28.24396 forensic audit | exact-version notebook + output ZIP/receipt | 1 vòng source audit, sau đó verifier runtime | task-level donor được pin; nếu thiếu source thì BLOCKED, không adopt |
+| 2 | **P0c** A0c Maoxin 28.24377 hybrid verification | baseline + donor bytes | theo verifier runtime | Candidate 2-salt PASS mới xét thay |
+| 3 | **P1-CHEM** shape feasibility | P0a | 2–4 giờ | quantized margin + resource/loader model GO |
+| 4 | **P1-DQI** quotient screen | baseline DQI | 2–4 giờ | scalable construction/cost model GO |
+| 5 | **P1-INV** parity screen | baseline invsqrt | 2–4 giờ | exact arithmetic + ≥2% projected gain |
+| 6 | **P2-CHEM-A/B** banked QROM/XAG | P1-CHEM GO | theo pilot | full loader proof + cost reduction |
+| 7 | **P2-DQI / P2-INV** | P1-DQI / P1-INV GO | theo pilot | exact KMB + official receipt |
+| 8 | **P3** verified portfolio assembly | ít nhất 1 P2 PASS | verifier budget | GM mới > best và salt robust |
 
-**Lưu ý:** P0b có thể chạy song song với P1-DQI/P1-INV nếu môi trường Kaggle cho phép; P1-CHEM phụ thuộc P0a. Không để A0c kéo dài vô hạn nếu donor artifacts thiếu source/receipt. Sau 1–2 screen không có GO, quay lại cập nhật hypothesis thay vì tăng random seed/budget mù quáng.
+**Lưu ý:** P0b và P0c có thể chạy song song với P1-DQI/P1-INV nếu môi trường Kaggle cho phép; P1-CHEM phụ thuộc P0a. A0d không được chặn các screen độc lập nếu thiếu source/receipt; A0c cũng không kéo dài vô hạn nếu donor artifacts thiếu bằng chứng. Sau 1–2 screen không có GO, cập nhật hypothesis thay vì tăng random seed/budget mù quáng.
 
 ### 6.1. Milestones đo bằng official receipts
 
