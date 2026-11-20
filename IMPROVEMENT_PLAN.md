@@ -4,7 +4,7 @@
 
 ### Baseline đã khóa từ report
 
-Report `portfolio_150k_check.json`, run `portfolio-150k-fbb2ff9f44`, có `status=verified_improvement`. Người dùng xác nhận public score của submission là **28.24094**; report để `public_score=null` vì không chứa trạng thái leaderboard.
+Report `portfolio_150k_check.json`, run `portfolio-150k-fbb2ff9f44`, có `status=verified_improvement`. Người dùng xác nhận public score của submission là **28.24094**; report để `public_score=null` vì không chứa trạng thái leaderboard. Notebook đã nộp được lưu tại [notebooks/best/28.24094.ipynb](notebooks/best/28.24094.ipynb).
 
 | Task | Thành phần đang dùng | Cost salt rỗng | Cost `notebook-verification` |
 |---|---|---:|---:|
