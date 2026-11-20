@@ -1,12 +1,12 @@
-# Kế hoạch kỹ thuật v4 — Google Quantum AI QCC: 28.24094 → 30+
+# Kế hoạch kỹ thuật v5 — Google Quantum AI QCC: 28.24094 → 30+
 
 **Ngày cập nhật:** 20/11/2026 · **Trạng thái:** ACTIVE PLAN · **Mục tiêu:** Public LB ≥30.00, đồng thời kiểm soát rủi ro private salt.  
 **Nguồn trạng thái bắt buộc:** [EXPERIMENT_LOG.md](EXPERIMENT_LOG.md) · **Registry:** [EXPERIMENT_REGISTRY.md](EXPERIMENT_REGISTRY.md) · **Quy tắc agent:** [AGENTS.md](AGENTS.md) · **Notebook best:** [28.24094.ipynb](notebooks/best/28.24094.ipynb).  
-**Phạm vi:** Đây là kế hoạch, KHÔNG phải bằng chứng rằng các hướng v4 đã chạy. v3 được lưu trong Git history tại commit [f581ca4](https://github.com/ptquanh/Google-Quantum-AI/commit/f581ca4be74610b352a2b8c8686a23ced1e40c8b); v2 và các phần cũ bên dưới chỉ để truy vết. **Chỉ v4 là chỉ dẫn triển khai hiện hành**.
+**Phạm vi:** Đây là kế hoạch, KHÔNG phải bằng chứng rằng các hướng v5 đã chạy. v4 được lưu trong Git history tại commit [53ea921](https://github.com/ptquanh/Google-Quantum-AI/commit/53ea92164dc77d211f7ea3f5745c97ff9242c2f9); v3 tại [f581ca4](https://github.com/ptquanh/Google-Quantum-AI/commit/f581ca4be74610b352a2b8c8686a23ced1e40c8b); v2 và các phần cũ bên dưới chỉ để truy vết. **Chỉ v5 là chỉ dẫn triển khai hiện hành**.
 
-> **Quyết định v4:** Giữ nguyên baseline 28.24094; tiếp tục khóa P0a về contract trục R/B; thêm A0d để forensic-audit notebook Evgeny 28.24396 trước khi dùng bất kỳ artifact nào; giữ A0c Maoxin 28.24377 như nhánh donor độc lập; sau đó mới sàng lọc chemistry shape, DQI quotient và invsqrt parity-divider. Không thay best theo headline score và không lặp lại 43Q affine/quadratic, W-only refit hay J-sweep thiếu cost model.
+> **Quyết định v5:** Chuyển sang **frontier-donor-first**: ưu tiên P0-L/A0e kiểm tra notebook công khai của đội ThemBones (slug ghi 31.67924), song song P0a khóa contract chemistry R/B. Mục tiêu trước tiên là xác định *task nào, bytes nào và phương pháp nào* có thể tái lập để vượt 30+, không phải sao chép một ZIP chưa xác minh. A0d Evgeny 28.24396 và A0c Maoxin 28.24377 xuống hàng fallback; P1-CHEM/DQI/INV vẫn chạy khi A0e thiếu artifact. Best E4 của đội vẫn là 28.24094; không đổi theo tên notebook, leaderboard của người khác hay local projection.
 
-## 0. Bản đồ bằng chứng và các thay đổi so với v2
+## 0. Bản đồ bằng chứng và thay đổi hiện hành
 
 | Nội dung | Trạng thái tại 20/11/2026 | Quyết định |
 |---|---|---|
@@ -14,7 +14,8 @@
 | Chemistry A0 structural | **PASS** 16/16 member, 15/15 loader parse | Không lặp lại structural audit |
 | Chemistry A0b full-family replay | **PASS** 2 salt, 78,080 shots/salt, 1,220×75 words và 15 slices khớp | Giữ bằng chứng replay; **sửa diễn giải axes** trước khi dùng cost model |
 | A0b trục R/B trong report/plan v2 | **Sai nhãn**: U/W được gọi (B,R,*) thay vì (R,B,*) | Sửa notebook/report, thêm official-resource assertion |
-| Evgeny 28.24396 | **Điểm do người dùng báo**; exact version/source ZIP/receipt chưa có trong repo; không phải best của đội | A0d forensic audit; không adopt trước khi có member hashes và official receipts |
+| ThemBones 31.67924 | **31.67924 nằm trong slug notebook do người dùng cung cấp**, chưa có exact-version source/ZIP/receipt; snapshot leaderboard 19/11 ghi đội này #2 với **31.64282** | **P0-L/A0e — lead ưu tiên số 1**; pin version, hash, tách 3 task, verify hybrid và học kỹ thuật thực sự |
+| Evgeny 28.24396 | **Điểm do người dùng báo**; exact version/source ZIP/receipt chưa có trong repo; không phải best của đội | A0d forensic audit, ưu tiên thấp hơn A0e; không adopt trước khi có member hashes và official receipts |
 | Maoxin 28.24377 | **Public của tác giả khác**, local upstream 28.2437834; chưa là best của đội | A0c kiểm chứng hybrid theo từng task |
 | Invsqrt 43Q affine/quadratic | 2,932 gaps, relaxed MILP ≥107 CCX > budget 20; không có 43Q candidate | **NO-GO** với representation cũ |
 | DQI tensor v60 | Smoke 32/400 families trên SHA v60 khác baseline hiện tại | Không suy rộng; chỉ tái dùng nếu fingerprint khớp |
@@ -69,6 +70,46 @@ GM_{new}=\frac{28.240963175903506}{(r_{inv}r_{dqi}r_{chem})^{1/3}}
 Các kịch bản là **target budgeting**, không phải xác suất thành công. Với bất kỳ receipt mới nào, tính lại bằng cost thật, kể cả penalty DQI `R(epsilon_+)`.
 
 ## 2. P0 — Sửa contract, bảo vệ baseline, kiểm chứng artifact donor
+
+### P0-L / A0e — ThemBones frontier 31.67924 (TOP PRIORITY)
+
+**URL nguồn:** [Gift from ThemBones VQCC 31.67924](https://www.kaggle.com/code/danishlynxthembones/gift-from-thembones-vqcc-31-67924). **Phân loại bằng chứng:** E0 cho *notebook version/algorithm/artifact*, không phải E3/E4 của đội. Số **31.67924 chỉ được suy ra từ slug**; hiện chưa có exact notebook snapshot, `scriptVersionId`, ZIP, receipt hoặc task-cost breakdown. Bằng chứng độc lập về năng lực đội: [public leaderboard snapshot 19/11/2026](https://github.com/Acceleratorer/quantum-circuit-compilation-clean/blob/d3512fa4b3f381f6cb60c241723d0797370f10c3/kaggle/snapshots/2026-11-19/google-verifiable-quantum-circuit-compilation-publicleaderboard-2026-11-19T10-32-23.csv) ghi ThemBones **rank #2, 31.64282**, **không** xác nhận 31.67924 của version được liên kết.
+
+**Định lượng (chỉ là kịch bản nếu 31.67924 được xác minh với cùng metric):** `31.67924 - 28.24094 = 3.43830`; `(28.240963175903506/31.67924)^3 ≈ 0.7084582`. Tức donor frontier có thể tương ứng với tích cost ratios giảm ≈**29.154%**, so với yêu cầu giảm **16.579%** để đội đạt 30+. **Không suy ra task nào thắng từ tổng score; có thể một task chi phối, có task xấu đi, hoặc phiên bản score không trùng ZIP.**
+
+**A0e-0 — Intake/version pin (ưu tiên tức thì, ngân sách 30–60 phút):**
+1. Dùng Kaggle `Download Code` / `kaggle kernels pull danishlynxthembones/gift-from-thembones-vqcc-31-67924 -p <dir> -m` để lấy notebook và metadata; lấy `scriptVersionId`, ngày version, visibility, public score chính xác (nếu có).
+2. Lấy outputs qua `kaggle kernels output danishlynxthembones/gift-from-thembones-vqcc-31-67924 -p <dir>` hoặc giao diện Output của đúng version; lưu `submission.zip`, receipts, task reports, input dataset versions. **Không giả định output ZIP tồn tại**. Nếu notebook chỉ tham chiếu artifact từ notebook/dataset khác, pin toàn bộ dependency DAG và SHA.
+3. Lưu `source_sha256`, `zip_sha256`, `scriptVersionId`, artifact list, LICENSE/NOTICE và trạng thái quyền tái sử dụng. Nếu code/output không truy xuất được, ghi `blocked_source_missing`, không gán cho tác giả một kỹ thuật chưa đọc.
+
+**A0e-1 — Forensic diff và attribution (không chạy verifier nặng):**
+1. Tách các cell theo `EDA/docs`, `generator/compiler`, `portfolio assembler`, `verifier`, `report/receipt`. Xác định notebook có *thực sự tạo circuit mới* hay chỉ ghép/copy các nguồn khác.
+2. Kiểm ZIP structure (đúng 18 members cho **baseline hiện tại**, donor có thể khác số ANGLE tùy shape); kiểm schema của `invsqrt`, `dqi`, `dfthcsos` và `submission.npz`. Không ép donor có 15 ANGLE khi factorization/shape khác; số lượng ANGLE của donor phải phù hợp contract.
+3. So **task-level hashes**, không chỉ ZIP SHA: invsqrt 1 circuit, DQI 1 circuit, chemistry **nguyên nhóm** `submission.npz + tất cả ANGLE` (baseline là 16 members). Ghi thay đổi về Q/T, `R(epsilon_+)`, `E_gap`, `lambda_eff`, `R,B,C,N`, `brot`, `J,K`, state-prep và loader Toffoli.
+4. Đọc nguồn gốc từng task (ThemBones tự sinh hay donor public khác); ghi license, attribution, reproducibility, input-data provenance và các ràng buộc competition rules trước khi đưa vào submission.
+
+**A0e-2 — Three single-task hybrids, nếu artifact đủ và hợp lệ:**
+- `H_INV`: ThemBones invsqrt + baseline DQI + baseline chemistry.
+- `H_DQI`: baseline invsqrt + ThemBones DQI + baseline chemistry.
+- `H_CHEM`: baseline invsqrt + baseline DQI + **toàn bộ** chemistry donor (NPZ + tất cả loaders). Không ghép NPZ donor với loaders baseline khi shape/angles khác.
+- **Ablation 2-task và 3-task** chỉ sau khi từng hybrid PASS. Chỉ tính local GM từ official verifier receipts **trên cùng version, salt và artifacts**; nếu donor task làm giảm cost nhưng không hợp lệ hoặc không tái lập thì NO-GO.
+- Gate invsqrt: exact full-domain/phase/cleanup + official verifier; DQI: default + `notebook-verification` + stress salts, ghi riêng value/phase errors và penalty; chemistry: exact axis contract từ donor NPZ, legal ANGLE width ≤128, family replay + outer official verifier. Không dùng lại assertion `R=8,B=143` của **baseline** nếu donor đổi shape; phải đọc shape thực từ NPZ và official loader.
+- Sau khi PASS, so cost ratios `r_inv,r_dqi,r_chem` và kiểm `r_inv*r_dqi*r_chem <= 0.8342087664` cho mục tiêu 30+, cộng biên an toàn cho private-salt. Không coi projected 30+ là public 30+.
+
+**A0e-3 — Học thuật toán thay vì chỉ mượn artifact:** nếu donor có cải thiện đáng kể, trích pseudocode, compiler stages, synthesis strategy, arithmetic/quotient/shape optimization, các giới hạn qubit và cost. Thiết lập independent reconstruction / minimal generator, kiểm bytes hoặc equivalence và official costs; so sánh với các nhánh P1 hiện tại. Chỉ mở P2 mới sau khi có cơ chế cụ thể và measurable gain.
+
+**Decision matrix:**
+| Tài nguyên có được | Quyết định |
+|---|---|
+| Exact source + ZIP + receipts | **GO audit** ngay; ưu tiên hybrid và reproduce |
+| Source + generator nhưng không có ZIP | **GO reproduce**, chạy notebook có pin dependencies và đo receipt mới |
+| ZIP + receipt nhưng không có generator | **GO artifact-only audit** nếu rules/license cho phép; **HOLD** kết luận tái lập thuật toán |
+| Chỉ URL/score, không có source/output | **BLOCKED source**; tiếp tục P0a/P1 độc lập, không đoán kỹ thuật |
+| Official verifier fail / vi phạm rules / private-salt regression | **NO-GO** với candidate tương ứng, giữ best |
+
+**Artifacts dự kiến:** `thembones_3167924_intake.json`, `thembones_3167924_lineage.md`, `thembones_3167924_task_manifest.csv`, `thembones_3167924_ablation.json`, official receipts, candidate ZIP SHA. Chỉ commit text/report/notebook nhỏ; không commit ZIP lớn. Cập nhật `EXPERIMENT_LOG.md` và `EXPERIMENT_REGISTRY.md` ngay sau mỗi gate.
+
+**Timebox:** tối đa một vòng intake nếu không có quyền truy cập source/output; chuyển `BLOCKED` và thực hiện P1-DQI/P1-INV song song. P0a vẫn là blocker của chemistry shape screen **baseline**, không ngăn audit chemistry donor nếu đã xác minh contract độc lập.
 
 ### P0a / A0b-fix — Chemistry axis contract (BLOCKER)
 
@@ -256,9 +297,11 @@ Chỉ sau các P1/P2 ưu tiên cao, hoặc khi chúng NO-GO. Giữ đúng axis (
 
 | Thứ tự | ID / notebook | Phụ thuộc | Ngân sách screen (đề xuất) | Điều kiện chuyển bước |
 |---:|---|---|---|---|
-| 0 | **P0a** A0b-fix notebook/report | baseline + official source | 30–90 phút | R/B đúng, cost assertions khớp |
-| 1 | **P0b** A0d Evgeny 28.24396 forensic audit | exact-version notebook + output ZIP/receipt | 1 vòng source audit, sau đó verifier runtime | task-level donor được pin; nếu thiếu source thì BLOCKED, không adopt |
-| 2 | **P0c** A0c Maoxin 28.24377 hybrid verification | baseline + donor bytes | theo verifier runtime | Candidate 2-salt PASS mới xét thay |
+| 0 | **P0-L / A0e** ThemBones 31.67924 source+output intake | exact-version source, ZIP/receipt nếu có | 30–60 phút intake | pin version, lineage, task manifest; nếu thiếu source → BLOCKED |
+| 0b | **P0a** A0b-fix notebook/report (**song song**) | baseline + official source | 30–90 phút | R/B đúng, cost assertions khớp |
+| 1 | **A0e-1/2** ThemBones task diff + hybrid verifier | A0e intake có artifact hợp lệ | theo verifier runtime | H_INV/H_DQI/H_CHEM PASS, cost product ≤0.83421 |
+| 1b | **P0b** A0d Evgeny 28.24396 audit (**fallback**) | exact-version notebook + output ZIP/receipt | 1 vòng source audit | nếu thiếu source thì BLOCKED, không adopt |
+| 2 | **P0c** A0c Maoxin 28.24377 hybrid (**fallback**) | baseline + donor bytes | theo verifier runtime | Candidate 2-salt PASS mới xét thay |
 | 3 | **P1-CHEM** shape feasibility | P0a | 2–4 giờ | quantized margin + resource/loader model GO |
 | 4 | **P1-DQI** quotient screen | baseline DQI | 2–4 giờ | scalable construction/cost model GO |
 | 5 | **P1-INV** parity screen | baseline invsqrt | 2–4 giờ | exact arithmetic + ≥2% projected gain |
@@ -266,7 +309,7 @@ Chỉ sau các P1/P2 ưu tiên cao, hoặc khi chúng NO-GO. Giữ đúng axis (
 | 7 | **P2-DQI / P2-INV** | P1-DQI / P1-INV GO | theo pilot | exact KMB + official receipt |
 | 8 | **P3** verified portfolio assembly | ít nhất 1 P2 PASS | verifier budget | GM mới > best và salt robust |
 
-**Lưu ý:** P0b và P0c có thể chạy song song với P1-DQI/P1-INV nếu môi trường Kaggle cho phép; P1-CHEM phụ thuộc P0a. A0d không được chặn các screen độc lập nếu thiếu source/receipt; A0c cũng không kéo dài vô hạn nếu donor artifacts thiếu bằng chứng. Sau 1–2 screen không có GO, cập nhật hypothesis thay vì tăng random seed/budget mù quáng.
+**Lưu ý v5:** A0e donor audit là đường nhanh nhất có thể dẫn tới 30+, nhưng **chưa có source/output/receipt** nên không được coi là cải thiện đã có. P0a chạy song song; A0d/A0c xuống fallback. Nếu A0e BLOCKED, tiếp tục P1-DQI/P1-INV, còn P1-CHEM phụ thuộc P0a. Sau 1–2 screen không có GO, cập nhật hypothesis thay vì tăng random seed/budget mù quáng.
 
 ### 6.1. Milestones đo bằng official receipts
 
