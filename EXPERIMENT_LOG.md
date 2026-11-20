@@ -210,6 +210,60 @@ Notebook mặc định không chạy verifier dài. Nó chỉ đánh dấu histo
 
 **Input cần gắn trên Kaggle:** Notebook Output của portfolio 28.24094 (hoặc private dataset chứa ZIP đã lưu) và official Google Verifiable Quantum Circuit Compilation competition data. Sau khi chạy, phải kiểm tra `chemistry_audit.json` và `chemistry_loader_profile.csv`. Nếu R/B/C axis semantics hoặc mapping loader-to-tree-edge còn unresolved, chưa được bắt đầu A1; cần hoàn tất phân tích A0b trước.
 
+## Đối chiếu notebook Maoxin123 28.24377 — 20/11/2026
+
+Nguồn người dùng tải lên: `qcc-28-24-4-022-toffoli-chemistry-loaders.ipynb`; Kaggle URL: https://www.kaggle.com/code/maoxin123/qcc-28-24-4-022-toffoli-chemistry-loaders. Metadata của file: 12 cells, Python 3.13.18, kernel version `371632571`, Papermill duration khoảng 838.69 giây. Notebook ghi local GM **28.2437834045**; người dùng báo public score của notebook là **28.24377**. Đây là kết quả tham khảo ngoài repo, **không đổi best public của đội** (vẫn 28.24094).
+
+### Thành phần và verifier output trong notebook
+
+| Task | Candidate SHA256 | Cost | Q | Ghi chú |
+|---|---|---:|---:|---|
+| Invsqrt | `d0a9a694fe04e17c50339dca2352ea45066fb11a09f05d606ae645780d5449db` | 74,339.70916236911 | 44 | worst error/tolerance 0.9994556025 |
+| DQI | `edcf0e622ae130ca7f2faa88d816a380c400c1dc688fba119e485db734b8c425` | 345,116,150,327.71313 | 890 | default salt: 0 value errors, 0 phase errors |
+| Chemistry | 15 KMB blobs embedded; weight blob SHA `a36006b11f7eda395e3acfd0a4bac2470360c5c536168a3155de0ea47cf38c04` | 294,643,137.73357135 | 427 | `lambda_eff=46.9217168180`, T=14,706 |
+
+Chemistry receipt còn ghi `error_1=0.01999999973509546`, `error_2=0.019999999735098823`, `E_gap=3.9148980002646567`. Base NPZ đầu vào có SHA `bdae290f5d6ba5282d3c91c9d4c96479c6dce8c161a8dbf92332a38723dd935b`; notebook thay W và H2_I, giữ các array khác theo code. Shape W=(8,143,44), H2_I=(8,44). Output chỉ in prefix SHA NPZ `a73b25d27cae`, không ghi full hash.
+
+### So sánh đúng với best portfolio 28.24094
+
+Cost baseline lấy từ report `portfolio-150k-fbb2ff9f44`; candidate cost lấy từ execution output trong notebook Maoxin:
+
+| Task | Baseline 28.24094 | Maoxin candidate | Cost change | Đánh giá |
+|---|---:|---:|---:|---|
+| Invsqrt | 74,361.66973599327 | 74,339.70916236911 | −21.960574 (−0.029532%) | tốt hơn |
+| DQI | 345,118,737,157.6359 | 345,116,150,327.71313 | −2,586,829.923 (−0.000750%) | tốt hơn ở default salt |
+| Chemistry | 294,642,169.5116752 | 294,643,137.73357135 | +968.221896 (+0.000329%) | **xấu hơn** |
+
+Dùng reference cost chính thức, GM default baseline tính lại là **28.240963175903506**; GM từ ba cost Maoxin là **28.243783404513927**, tăng **0.00282022861**. Thay từng task riêng trên baseline cho thấy:
+- Chỉ thay Invsqrt: GM **28.2437437746**, tăng 0.00278059868.
+- Chỉ thay DQI: GM **28.2410337361**, tăng 0.00007056019.
+- Chỉ thay Chemistry: GM **28.2409322418**, giảm 0.00003093409.
+
+Vì vậy gần như toàn bộ uplift của portfolio 28.24377 đến từ Invsqrt; DQI đóng góp nhỏ; chemistry weights trong notebook Maoxin còn làm GM thấp đi một chút so với chemistry v60 của đội.
+
+### Kết luận chemistry loader
+
+Đã giải nén 15 KMB từ blob nhúng và tính lại SHA256; cả 15 hash đều khớp với digest ghi trong notebook. So với manifest v60 của đội, **14/15 loader byte-identical**. Chỉ `angle_k_2.kmb` khác:
+- v60 baseline: `e620e957a4942bb9ddb1b246519d177f9de104ae27c95261a88bd9e7ed99303f`
+- Maoxin candidate: `e620e957a4942bb9ddb1b246519d177f9de104ae27c95261a88bd9e7ed99303e`
+
+v60 đã có 4,022 Toffoli/pass ANGLE, 8,044 Toffoli cho forward+reverse, tổng 14,706 Toffoli và 427 qubit. Do đó headline 4,022-Toffoli loaders không phải mức giảm Toffoli mới so với baseline của đội. Notebook tuyên bố nén CNOT layers khoảng 64%, nhưng CNOT compression không trực tiếp giảm official chemistry cost `lambda_eff × T × Q`. Chemistry candidate của Maoxin có cùng T/Q nhưng `lambda_eff` cao hơn, nên cost xấu hơn 968.22.
+
+### Giới hạn của notebook tham khảo
+
+- Cell verifier gọi mỗi official CLI một lần với default arguments; không truyền salt. DQI/chemistry alternate salt chưa được kiểm chứng. Markdown có ghi Invsqrt `s1`, nhưng code verifier trong notebook chỉ gọi một lần nên chưa có receipt `s1` trong file này.
+- Notebook chỉ nhúng artifact cuối (KMB/weight blob), không chứa generator tạo XOR-difference loaders hoặc code corank-2 reduced-gradient refit. Có thể dùng làm artifact donor, không thể tái lập phương pháp từ notebook này.
+- Không fingerprint SHA của official runtime/verifier files.
+- ZIP output 50,489,754 bytes nhưng notebook không ghi full ZIP SHA256 và không assert manifest chính xác 18 members.
+
+### Hành động và quyết định
+
+1. **Giữ A0** làm audit baseline 28.24094, không thay bằng Maoxin candidate. A0 manifest đã có lỗi gõ SHA của v60 `angle_k_2`: code ban đầu ghi `…03e` (hash của Maoxin), trong khi report v60 chính thức ghi `…03f`. Đã sửa thành `…03f` ở commit `c40dba1be27207a3f2ce771df3ef14e6e31a5eff`. Đây là bug có thể khiến A0 từ chối đúng ZIP baseline; cần chạy lại A0 sau bản sửa.
+2. Thêm A0b vào [IMPROVEMENT_PLAN.md](IMPROVEMENT_PLAN.md): so sánh/verify candidate Maoxin và các thành phần theo cả hai salt.
+3. Ưu tiên kiểm chứng hybrid **Maoxin Invsqrt + Maoxin DQI + chemistry v60 hiện tại**. Không lấy Maoxin W/H2_I theo mặc định.
+4. Kiểm tra DQI `edcf0e62` ở salt phụ, so value/phase errors với v60 (v60 salt phụ có 1 value error, 0 phase error); kiểm tra Invsqrt `s1` bằng verifier API.
+5. Chỉ sau khi đủ receipt, hash runtime, manifest 18 member và full ZIP SHA mới đánh dấu candidate verified. Best public của đội vẫn là **28.24094** cho tới khi người dùng nộp và xác nhận.
+
 ## Quy tắc ghi tiếp nhật ký
 
 1. Trước khi thay code/đề xuất nhánh mới, đọc file này, notebook best, report mới nhất và [plan](IMPROVEMENT_PLAN.md). Nếu plan mâu thuẫn với bằng chứng mới, cập nhật plan hoặc nêu rõ chỗ đã lỗi thời.
