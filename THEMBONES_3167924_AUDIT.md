@@ -39,7 +39,7 @@
 Current S=31.67924; required cost product ratio for 32.00 is `(31.67924/32)^3 = 0.97022916955`: **2.9771% reduction** of the product of task costs. If one task alone changes, reduce its official cost by ≥2.9771%; if three improve equally, each needs ≥1.0024% cost reduction.
 
 Illustrative **one-task** targets (not achieved):
-- invsqrt cost ≤**61,177.63** (from 63,055.04), if DQI and chemistry unchanged.
+- invsqrt cost ≤**61,177.84** (from 63,055.04), if DQI and chemistry unchanged.
 - DQI cost ≤**322.766 billion** (from ≈332.669 billion).
 - Chemistry cost ≤**247.782 million** (from 255.385 million).
 
@@ -51,7 +51,7 @@ Illustrative **one-task** targets (not achieved):
 
 **P1-B parallel:** inspect chemistry **loader compiler** (3,468 Toffoli/pass; 15 loaders; 10 wired) for Toffoli savings that keep **the exact NPZ and angle word mapping**, thus retaining both 19.9959/19.9992 mHa margins. A ~3% overall chemistry cost improvement at constant Q and lambda requires T from 13,436 to ≤13,035 (≥401 Toffolis); if optimizing only loaders, forward loader Toffoli from 3,468 to ~3,267 (≈201 fewer, doubled in forward+reverse), assuming other costs fixed. This is a **screen target**, not an achieved result.
  
-**P1-C:** DQI 901Q and 343,998 Toffolis with seed-sensitive stochastic repetition penalty. A ≥3% official cost reduction at constant Q/R requires ≈10,242 Toffolis/shot reduction. Investigate algebraic kernel sharing, wire lifetime and GF multiplication **only if full base-kit dependencies are available**. Changing tags alone does not optimize gates and carries score variance risk.
+**P1-C:** DQI 901Q and 343,998 Toffolis with seed-sensitive stochastic repetition penalty. A ≥3% official cost reduction at constant Q/R requires ≈10,241 Toffolis/shot reduction. Investigate algebraic kernel sharing, wire lifetime and GF multiplication **only if full base-kit dependencies are available**. Changing tags alone does not optimize gates and carries score variance risk.
 
 **P2:** Run official verifiers **only for modified candidate** after static proof/cost screen; preserve baseline 31.67924. Candidate results require task-level SHA, Q/T/cost, both salts and errors. Do not promote without user-submitted E4 >31.67924.
 
