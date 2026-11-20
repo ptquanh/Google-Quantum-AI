@@ -56,17 +56,19 @@ Người dùng xác nhận đã chạy [notebook lưu theo điểm](notebooks/be
 
 **Baseline cho mọi thử nghiệm tiếp theo:** dùng đúng manifest 18 thành phần này, không quay lại v60 28.23498. Notebook mới phải xác minh hash từng member trước khi thay đúng một task.
 
-### Notebook tiếp theo · Invsqrt 43Q trên portfolio 150k
+### Kết quả pilot Invsqrt 43Q trên portfolio 150k · 20/11/2026
 
-[Notebook `qcc-150k-invsqrt43-frontier.ipynb`](notebooks/experiments/qcc-150k-invsqrt43-frontier.ipynb) đã được thêm vào repo, **chưa chạy**. Notebook lấy đúng 18 hash trong report 28.24094, chỉ thay `invsqrt.kmb` và giữ DQI/chemistry bất biến.
+[Notebook `qcc-150k-invsqrt43-frontier.ipynb`](notebooks/experiments/qcc-150k-invsqrt43-frontier.ipynb) đã chạy trên Kaggle. Report `invsqrt43_150k.json`, run `invsqrt43-150k-7da7bc2a9c`:
 
-- Đầu vào invsqrt: SHA256 `acc7b9c86b4f65c0204194779a85d2c6b6631538316ffab2091c416a178f60a0`, 44Q, cost **74,361.66973599327**, tương đương **1,690.0379485453016** Toffoli-equivalent/shot.
-- Không tái sử dụng peak 1,671–2,554 của v60; focus window 1,024 vị trí được tìm động từ pressure profile của mạch mới.
-- Sàng lọc tối đa 4,096 khoảng nghỉ, fit affine/quadratic, kiểm tra hai đầu mút trên toàn miền 3,133,452 đầu vào với HMR seeds `None` và `42`.
-- Ngân sách tối đa **20 CCX thêm**. Gate-cost ceiling **1,710.6840099013025** được tính từ GM alternate 28.1978594641 để mục tiêu 28.30 vẫn đạt nếu DQI ở salt `notebook-verification` giữ cost report.
-- Chỉ đóng gói candidate nếu official verifier xác nhận 43Q và cost thấp hơn baseline. Nếu không có candidate, notebook đóng gói baseline fallback và đánh dấu rõ để không nộp như cải thiện.
+- `status=no_screened_43q_candidate`; `packaging_status=baseline_fallback`; `official_candidate_verifier=null`. **Không có candidate mới để nộp.**
+- Input ZIP đúng baseline 28.24094, SHA256 `63af428340c43c415712039020d5db709fd0b379692c0badbc476aa43e4e4215`, `source_zip_sha256_matches_report=true`.
+- Invsqrt input SHA256 `acc7b9c86b4f65c0204194779a85d2c6b6631538316ffab2091c416a178f60a0`, 44Q, cost **74,361.66973599327**. DQI và chemistry được giữ nguyên.
+- Đã enumerate và test toàn bộ **2,932/2,932 gaps**; 1,172 sample fits, 1,745 không có quadratic fit, 13 projection collisions, 2 vượt cost budget.
+- Dynamic focus: chỉ số 13,305–14,328; 335 full-domain cut fits chồng lấn focus. Union của các fit có thể phủ toàn bộ overload trong focus, nhưng MILP lower bound thư giãn vẫn cần **ít nhất 107 CCX**, trong khi ngân sách là **20 CCX**. Bound bỏ qua xung đột dây/endpoint nên chi phí khả thi thực tế không thể thấp hơn.
+- Greedy focus selection còn 626 overloaded instructions chưa phủ; global partial selection còn 912 trong focus và allocator vẫn cần **44Q**. Full-domain replay của partial 44Q circuit PASS trên 3,133,452 inputs với HMR seeds `None` và `42`; đây không phải verifier PASS cho candidate 43Q.
+- Output ZIP fallback SHA256 `dd0b448f4d541e854074e4fb72977cd2d6e15fcca2f5d87bc7ad46cdbc6df7b4`; report ghi lại đúng 18 member hashes baseline. ZIP này là bản đóng gói lại baseline, không phải cải thiện; không nộp như submission mới với kỳ vọng tăng điểm.
 
-Đây là một phép thử mới trên artifact invsqrt khác hash với v60 pilot cũ; kết quả âm trước đó trên `ecf908fe…` không được suy rộng sang `acc7b9c8…`.
+**Kết luận nghiên cứu:** không tăng `MAX_GAPS` hoặc lặp lại cùng quadratic-fit search; toàn bộ gap đã được kiểm tra. Hướng pebbling affine/quadratic hiện tại bị chặn bởi chi phí tối thiểu 107 CCX so với ngân sách 20. Kết quả này chỉ bác bỏ family candidate và budget hiện tại, không chứng minh mọi cách tối ưu Invsqrt 43Q đều bất khả thi.
 
 ## Kết quả 19/11/2026
 
