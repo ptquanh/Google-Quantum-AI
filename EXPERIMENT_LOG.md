@@ -9,9 +9,22 @@ Cập nhật: **20/11/2026**. Đây là nguồn đối chiếu của repo cho k�
 - **Mốc public hybrid 28.15096** — người dùng xác nhận ngày 18/11/2026 đã chạy và nộp. Tăng **0.05610** so với baseline 28.09486. [Notebook hybrid](notebooks/best/28.15096.ipynb).
 - **GM receipt của portfolio hiện tại:** 28.240963175903506 ở salt rỗng; **28.19785946409149** với cost DQI ở salt `notebook-verification`. Public score người dùng xác nhận là **28.24094**; report JSON để `public_score=null` vì không chứa dữ liệu nộp leaderboard.
 - P1A, P1B, P2A, P2B và P3A **chưa có bằng chứng tăng điểm public**. P2A có cải thiện local cực nhỏ, không thay đổi điểm hiển thị 28.09486.
-- **Chemistry A0 structural audit PASS** (`chem-a0-75c6602ac4`). A0b corrected full-family replay **PASS** (`chem-a0b-2acb0ae6ba`): both salts exact, 15/15 loader slices PASS, full 1,220×75 table exact, metrics match, R/B/C axes and loader-to-tree-edge mapping VERIFIED. Outer `verify.verify` was not run; no fresh cost/score or ZIP change. A0c comparative audit of Maoxin123's 28.24377 candidate is next; A1 is unblocked and follows A0c.
+- **Chemistry A0 structural audit PASS** (`chem-a0-75c6602ac4`). A0b corrected full-family replay **PASS** (`chem-a0b-2acb0ae6ba`): both salts exact, 15/15 loader slices PASS, full 1,220×75 table exact, metrics match. However, the historical report/plan still contains a contradictory R/B label; keep P0a axis-contract assertions as a blocker for shape/cost modeling until a run explicitly asserts `R=8,B=143,C=44,N=76` and official resources. Outer `verify.verify` was not run; no fresh cost/score or ZIP change. New A0d Evgeny 28.24396 source audit is ahead of A0c Maoxin 28.24377; neither changes the team's best.
 - Mục tiêu tiếp theo **28.30**. Người dùng quan sát 28.15096 ở khoảng top 600 và 28.30 ở khoảng top 50 ngày 18/11. Thứ hạng thay đổi theo leaderboard.
 - File nộp phải là **`/kaggle/working/submission.zip`**, đúng tên `submission.zip`. Một lượt chưa tạo được ZIP hoặc lỗi input không phải kết quả kiểm chứng.
+
+## A0d — External frontier lead: Evgeny Dvorkin 28.24396 · 20/11/2026
+
+**Source:** [Kaggle notebook — Deep EDA with Analogies](https://www.kaggle.com/code/evgendvorkin/google-quantum-ai-deep-eda-with-analogies). Người dùng báo notebook đạt **28.24396**.
+
+- Chênh so với best public đội 28.24094: **+0.00302** (≈ **+0.01069%** tương đối).
+- Chênh so với Maoxin 28.24377: **+0.00019**.
+- **Không đổi best:** best public của đội vẫn 28.24094; không thêm notebook này vào notebooks/best/, không thay baseline ZIP SHA 63af428340c43c415712039020d5db709fd0b379692c0badbc476aa43e4e4215.
+- Kaggle URL/title đã được xác định, nhưng exact source/output của phiên bản đang có score 28.24396 chưa được thu thập trong repo; chưa có scriptVersionId, .ipynb snapshot, output ZIP, member manifest hay official task receipt.
+- Đã tìm thấy một [GitHub mirror lịch sử V24](https://github.com/tobiasoberrauch/quantum/blob/main/docs/learn/00_foundation/notebooks/google-quantum-ai-deep-eda-with-analogies.ipynb). Bản đó mô tả EDA/analogies Factory–City–Kitchen và portfolio source checkpoint 25.14772; nó **không phải** exact version 28.24396. Không được lấy V24 làm donor hoặc gán những artifact lịch sử cho notebook hiện tại.
+- Diễn giải tạm thời: đây là **E0 lead**, không phải E1/E2/E3 của đội. Headline score không cho biết task nào thay đổi; cần phân tích 18 member và task-level receipts trước khi quyết định.
+
+**Yêu cầu đầu vào để hoàn tất A0d:** export đúng version hiện tại thành .ipynb, kèm output submission.zip/receipt hoặc gửi URL có scriptVersionId. Sau khi có, kiểm tra lineage, SHA256 18 member, task-level costs và salt; chỉ chạy verifier cho các task có bytes khác baseline. Nếu thiếu source/output, giữ trạng thái blocked_source_missing và tiếp tục P1-DQI/P1-INV, không suy đoán nội dung.
 
 ## Đối chiếu public frontier 20/11/2026
 
