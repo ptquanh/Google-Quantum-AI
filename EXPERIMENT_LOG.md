@@ -193,7 +193,7 @@ Người dùng báo lượt Kaggle trên bản `5fbe12a` đã qua phần nạp n
 
 ## Triển khai notebook A0 — Chemistry Structure Audit · 20/11/2026
 
-Đã tạo và commit notebook [qcc-150k-chemistry-structure-audit.ipynb](notebooks/experiments/qcc-150k-chemistry-structure-audit.ipynb), commit `98c20594a5d220a9089ef6f46a75e36f3e2d2123`.
+Đã tạo và commit notebook [qcc-150k-chemistry-structure-audit.ipynb](notebooks/experiments/qcc-150k-chemistry-structure-audit.ipynb), latest notebook commit `e3c45fac80768c631384a78024b70800c92d1af1`.
 
 **Trạng thái: `implemented_not_run`.** Đây là commit code notebook, không phải một lượt chạy Kaggle. Chưa có run_id Kaggle, report `chemistry_audit.json`, output CSV hoặc verifier receipt mới; không có cost/GM/public score nào được cập nhật.
 
@@ -206,7 +206,7 @@ Notebook có 10 cells (9 code cells), chức năng:
 - Fingerprint official verifier files; tùy chọn chạy verifier chemistry ở hai salt nếu đặt `RUN_OFFICIAL_VERIFIER = True`.
 - Không sửa KMB/NPZ và không tạo/ghi đè `submission.zip`.
 
-Notebook mặc định không chạy verifier dài. Nó chỉ đánh dấu historical verifier/replay là có thể tái sử dụng khi manifest 16 member khớp v60 và official runtime hashes cũng khớp. Historical log ghi replay 1,220 địa chỉ cho cả forward/reverse, word initialization, HMR phase, selection và cleanup; notebook không tuyên bố đã chạy lại replay đó.
+Notebook mặc định không chạy verifier dài. Nó chỉ đánh dấu historical verifier có thể tái sử dụng khi manifest 16 member khớp v60 và official runtime hashes cũng khớp. Historical log ghi replay 1,220 địa chỉ cho cả forward/reverse, word initialization, HMR phase, selection và cleanup; notebook không tuyên bố đã chạy lại replay đó. Report cố ý giữ trạng thái `audit_structural_complete_mapping_pending` cho tới khi trục R/B/C và pairing loader-to-tree-edge/word được chứng minh; không được coi phép chia đều số edge cho 15 loader là mapping đã xác minh.
 
 **Input cần gắn trên Kaggle:** Notebook Output của portfolio 28.24094 (hoặc private dataset chứa ZIP đã lưu) và official Google Verifiable Quantum Circuit Compilation competition data. Sau khi chạy, phải kiểm tra `chemistry_audit.json` và `chemistry_loader_profile.csv`. Nếu R/B/C axis semantics hoặc mapping loader-to-tree-edge còn unresolved, chưa được bắt đầu A1; cần hoàn tất phân tích A0b trước.
 
