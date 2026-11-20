@@ -1,6 +1,6 @@
 # Nhật ký thử nghiệm và best hiện tại — Google Quantum AI QCC
 
-Cập nhật: **19/11/2026**. Đây là nguồn đối chiếu của repo cho kết quả thực nghiệm. [Kế hoạch cải thiện](IMPROVEMENT_PLAN.md) mô tả giả thuyết và ngân sách, có thể cũ hơn nhật ký này. Mọi con số dưới đây giữ riêng ba cấp bằng chứng: **điểm Kaggle người dùng đã nộp**, **verifier cục bộ**, và **ước lượng/nguồn tham khảo**.
+Cập nhật: **20/11/2026**. Đây là nguồn đối chiếu của repo cho kết quả thực nghiệm. [Kế hoạch cải thiện](IMPROVEMENT_PLAN.md) mô tả giả thuyết và ngân sách, có thể cũ hơn nhật ký này. Mọi con số dưới đây giữ riêng ba cấp bằng chứng: **điểm Kaggle người dùng đã nộp**, **verifier cục bộ**, và **ước lượng/nguồn tham khảo**.
 
 ## Trạng thái nhanh
 
@@ -11,6 +11,22 @@ Cập nhật: **19/11/2026**. Đây là nguồn đối chiếu của repo cho k�
 - P1A, P1B, P2A, P2B và P3A **chưa có bằng chứng tăng điểm public**. P2A có cải thiện local cực nhỏ, không thay đổi điểm hiển thị 28.09486.
 - Mục tiêu tiếp theo **28.30**. Người dùng quan sát 28.15096 ở khoảng top 600 và 28.30 ở khoảng top 50 ngày 18/11. Thứ hạng thay đổi theo leaderboard.
 - File nộp phải là **`/kaggle/working/submission.zip`**, đúng tên `submission.zip`. Một lượt chưa tạo được ZIP hoặc lỗi input không phải kết quả kiểm chứng.
+
+## Đối chiếu public frontier 20/11/2026
+
+Người dùng báo notebook Koushik Rudra v60 đã chuyển private và thấy **28.24094 public** từ notebook manwithacat. Best của đội đã xác nhận là **28.23498**. Metadata API cho notebook manwithacat ghi public, phiên bản 156. ZIP công khai tải về có SHA256 `2ac10370a51c0167e940e43d657cf5df86ea5965b37122fd7fd2c105ca84d447`, khớp receipt SHA256 `670ed8259b2e862d23d43616199dc1e0ac9a393fa44a06cd21b949a1520c2459`. Source UTF-8 có SHA256 `a33892f4cec7859a07f2e94f655d8209e688948a586d8daf89de9d357fb73b4b`. Receipt ghi **28.24096317590351** GM từ các report đã có cho đúng artifact. Số lượt verifier mới trong notebook nguồn là 0. [Notebook manwithacat](https://www.kaggle.com/code/manwithacat/the-real-150k-was-the-friends-we-made) · [Receipt công khai](https://www.kaggle.com/api/v1/kernels/output/download/manwithacat/the-real-150k-was-the-friends-we-made/receipt.json).
+
+| Task | Cost v60 đội, salt rỗng | Cost từ receipt manwithacat | Đối chiếu ZIP |
+|---|---:|---:|---|
+| Invsqrt | 74,383.69875786705 | 74,361.66973599327 | `acc7b9c86b4f65c0204194779a85d2c6b6631538316ffab2091c416a178f60a0`, 44Q, hơn 14 lệnh nhưng ít hơn 1 CCZ tĩnh. |
+| DQI | 345,236,065,276.47076 | 345,118,737,157.6359 | `f6b555a64f5924254bb8478c7f95179f49aa1383434c2e8e9b692cde1c44c76b`, 890Q, giảm 124 CCX tĩnh, CCZ và CSWAP bằng nhau. |
+| Chemistry | 294,642,169.5116752 | 294,642,169.51167506 | Cùng NPZ và loader 0/1. Loader 2–14 đổi hash. Cost bằng nhau trong sai số làm tròn. |
+
+Giữ DQI và chemistry v60 rồi chỉ đổi invsqrt cho GM dự phóng **28.2377635927** với số từ receipt. Đổi cả hai ứng viên cho GM **28.2409631759** nếu cost khớp. Mô hình Poisson trong receipt của tác giả ước tính xác suất có ít nhất một lỗi DQI là **38.69%** với tập lượt đã lấy mẫu. Một lỗi đưa GM dự phóng tới khoảng **28.19787**, nên cả hai salt mặc định và `notebook-verification` phải được đo trước khi chọn decoder. Chưa có lượt verifier Kaggle hoặc public score mới của đội.
+
+**Đổi đường nạp v60.** Bốn notebook thử nghiệm nhận output Kaggle của chính run v60 đạt 28.23498, ZIP lưu riêng hoặc thư mục giải nén. Chúng kiểm đủ 18 SHA256 thành phần và ghi SHA256 của ZIP thực sự nạp. Bản history trong `notebooks/best/` lưu đúng phiên bản đã nộp. SHA256 ZIP do đội đóng gói trong receipt là `ed67c23159adf6c2ddf291720763cadfd69bcae3ff8f7ddb4ff5499122f14dfe`. Tên ZIP nộp tiếp tục là `/kaggle/working/submission.zip`.
+
+**Lượt A/B tiếp theo.** [Notebook portfolio 150k](notebooks/experiments/qcc-150k-portfolio-check.ipynb) kiểm invsqrt 200.540.928 shots và DQI 102.400 shots ở mỗi salt. Nếu DQI tăng cost hoặc lỗi ở một salt, chọn DQI v60. Chemistry giữ đúng 16 thành phần từ `v60-fc105917b4`. Notebook xuất `portfolio_150k_check.json` và chỉ đóng ZIP mới khi GM verifier dự phóng làm tròn vượt 28.23498. Đã kiểm startup offline của bốn notebook trên ZIP v60 thật, hai kiểu đóng gói, thư mục giải nén và ZIP sai. Luồng chọn ứng viên và đóng ZIP được kiểm bằng fixture verifier trên bytes thật.
 
 ## Kết quả 19/11/2026
 
@@ -52,7 +68,7 @@ ZIP nguồn v60 SHA256 `5a7d4c93c07ab9c3bb90a4aec10af73c5636896b4ae6add87da936fe
 
 **Kiểm tra đóng gói.** Đã chạy luồng notebook với ZIP nguồn thật và verifier giả lập cho bước chọn/đóng ZIP. Kết quả khớp đủ 18 member. Đã kiểm chiều thuận/nghịch trên KMB DQI thật và dùng fixture thay số CCX để thử cập nhật header/packet. GM của smoke test dùng cost từ receipt nguồn.
 
-**Đầu vào và output lần tới.** Gắn competition và output Koushik v60. Output 28.20027 của đội là tùy chọn để so từng task. Báo cáo `v60_experiment.json` lưu cost, salt, run_id, lựa chọn và hash ZIP. `dqi_kernel.json` lưu vị trí, ánh xạ dây, tensor và chứng nhận cho lần thay kernel kế. Phiên bản hiện tại tên ZIP cố định là `submission.zip`. Lượt verifier đầy đủ của đội đã chạy trên Kaggle và được ghi ở mục v60-fc105917b4.
+**Đầu vào và output.** Nguồn Koushik là đầu vào của lượt lịch sử. Notebook thử nghiệm hiện nạp v60 từ ZIP của lượt 28.23498 do đội lưu. Output 28.20027 của đội là tùy chọn để so từng task. Báo cáo `v60_experiment.json` lưu cost, salt, run_id, lựa chọn và hash ZIP. `dqi_kernel.json` lưu vị trí, ánh xạ dây, tensor và chứng nhận cho lần thay kernel kế. Phiên bản hiện tại tên ZIP cố định là `submission.zip`. Lượt verifier đầy đủ của đội đã chạy trên Kaggle và được ghi ở mục v60-fc105917b4.
 
 ### Chẩn đoán đỉnh 44Q của invsqrt v60 · 19/11/2026
 

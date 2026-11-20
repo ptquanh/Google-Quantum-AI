@@ -1,6 +1,16 @@
 # Từ 28.23498 public đến 30+
 
-## Kế hoạch đang áp dụng · 19/11/2026
+## Ưu tiên ngày 20/11/2026
+
+**Chạy [A/B v60 và manwithacat](notebooks/experiments/qcc-150k-portfolio-check.ipynb) trước các lượt search 45 phút.** Nạp v60 từ output 28.23498 của đội hoặc ZIP đã lưu trong một Kaggle Dataset private. Notebook tham chiếu công khai mới cho GM **28.2409631759** theo receipt, và người dùng đã thấy **28.24094 public** ở nguồn đó. [Đối chiếu hash, chi phí và giới hạn xác minh](EXPERIMENT_LOG.md#đối-chiếu-public-frontier-20112026).
+
+1. Kiểm invsqrt `acc7b9c8…`, cost dự kiến giảm khoảng **22.03** ở 44Q. Ghép với DQI và chemistry v60 cho **28.23776** dự phóng.
+2. Kiểm DQI `f6b555a6…` ở hai salt. Chọn khi giảm cost ở salt mặc định và số lỗi lẫn cost ở cả hai salt đều không xấu hơn v60. Giữ chemistry v60 vì chi phí bằng nhau. Khi đưa DQI nào vào làm baseline nghiên cứu tiếp, dùng các lượt chạy paired cùng salt để đánh giá chênh lệch lỗi. Một lỗi DQI có thể làm mất khoảng **0.043** GM.
+3. Giữ mục tiêu **28.30** cho thay đổi cấu trúc. Từ GM receipt 28.2409631759, nếu hai task kia giữ nguyên thì cần giảm khoảng **0.6245%** cost của một task. Với DQI, ưu tiên đo vòng đời dây tạm và khả năng dùng chung tích qua ranh giới kernel. Với chemistry, thử bộ nạp trên bảng góc v60. Với invsqrt, dùng mạch 44Q đã đo tốt hơn làm đối chứng khi tiếp tục hướng 43Q.
+
+Đường tới **30+** vẫn dùng ngân sách ba task ở phần dưới. Mỗi lần thêm ứng viên, cập nhật công thức từ cost đo thực tế và so lại GM trên cấu hình DQI có lỗi.
+
+## Ngân sách và thử nghiệm tại mốc 28.23498 · 19/11/2026
 
 Đội đã nộp notebook v60 và đạt **28.23498 public** theo xác nhận ngày 19/11/2026, tăng **0.03471** từ 28.20027. Mốc gần **28.30** còn cách **0.06502** điểm. Ngân sách cost bên dưới dùng kết quả verifier Kaggle của lượt `v60-fc105917b4`. Cả ba cost salt rỗng khớp receipt upstream và cho GM **28.234975742976097**. [Kết quả verifier, hash ZIP và manifest](EXPERIMENT_LOG.md#verifier-trên-kaggle-của-đội--v60-fc105917b4).
 
@@ -13,7 +23,7 @@
 | 1 | [DQI tensor](notebooks/experiments/qcc-v60-dqi-tensor-night.ipynb) | 45 phút tìm kiếm mặc định. Kiểm đa thức Boolean trên mọi dây và hash sau khi đảo ghép. Đọc `dqi_tensor_night.json`. |
 | 2 | [Chemistry gauge](notebooks/experiments/qcc-v60-chem-gauge-night.ipynb) | 45 phút tìm kiếm mặc định. Phép quay nhóm 3–6 cột có kiểm Gram và giữ tất cả word angles. Đọc `chem_gauge_night.json`. |
 
-Chạy ở hai phiên Kaggle CPU, mỗi phiên gắn competition và output v60 v1. Cả hai dùng cùng đối chứng `v60-fc105917b4`. Khi có ứng viên, notebook tự chạy verifier ở salt rỗng và `notebook-verification`. Chỉ trạng thái `verified_improvement` mới có ZIP từ lượt mới. So GM salt rỗng ở cùng độ chính xác hiển thị với 28.23498 trước khi dùng lượt nộp. Nếu cả hai nhánh giảm cost, ghép hai member đã xác minh và kiểm SHA từng thành phần trước khi tạo một bộ nộp chung.
+Khi quay lại các nhánh này, chạy ở hai phiên Kaggle CPU. Mỗi phiên gắn competition và output 28.23498 của đội hoặc ZIP v60 đã lưu. Cả hai dùng cùng đối chứng `v60-fc105917b4`. Khi có ứng viên, notebook tự chạy verifier ở salt rỗng và `notebook-verification`. Chỉ trạng thái `verified_improvement` mới có ZIP từ lượt mới. So GM salt rỗng ở cùng độ chính xác hiển thị với 28.23498 trước khi dùng lượt nộp. Nếu cả hai nhánh giảm cost, ghép hai member đã xác minh và kiểm SHA từng thành phần trước khi tạo một bộ nộp chung.
 
 Nếu cả hai báo `no_screened_candidate` hoặc `no_verified_cost_improvement`, bước tiếp theo là thử tạo lịch dùng chung tích giữa các khối DQI có cùng đầu vào, đồng thời tái tổng hợp chuyển tiếp của hai loader chemistry theo bảng góc v60. Ưu tiên đo mức giảm trên toàn task. Đối với invsqrt, mở lại 43Q khi có bản biểu diễn chuẩn hóa khác giải quyết khoảng sống 1.671–2.554.
 

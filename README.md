@@ -123,6 +123,7 @@ Các giải bổ sung vẫn chịu yêu cầu của cuộc thi về giấy phép
 [Nhật ký thử nghiệm và best hiện tại](EXPERIMENT_LOG.md) là nguồn đối chiếu bắt buộc trước khi phát triển hoặc nộp bản mới.
 
 - **Best public 28.23498**, người dùng xác nhận đã chạy và nộp notebook v60 ngày 19/11/2026. Tăng **0.03471** so với 28.20027. [Notebook đã nộp](notebooks/best/28.23498.ipynb).
+- [Notebook kiểm v60 và manwithacat 150k](notebooks/experiments/qcc-150k-portfolio-check.ipynb) dùng output 28.23498 của đội làm baseline. Có thể gắn ZIP v60 đã lưu qua Kaggle Dataset private.
 - [Baseline trước đó](notebooks/best/28.09486.ipynb) đạt 28.09486. Các nhánh P1A, P1B, P2A, P2B và P3A chưa có bằng chứng tăng điểm public.
 - Mục tiêu **30+**, mốc gần **28.30**. Kế hoạch dùng cost từ lượt verifier Kaggle `v60-fc105917b4`. [Kế hoạch và ngân sách cost](IMPROVEMENT_PLAN.md).
 
