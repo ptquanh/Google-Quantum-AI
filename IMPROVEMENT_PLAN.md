@@ -36,7 +36,7 @@ Người dùng xác nhận đã nộp portfolio **28.24094 public** ngày 20/11/
 |---|---|---:|---:|---:|
 | Invsqrt | manwithacat-150k, SHA acc7b9c86b4f65c0204194779a85d2c6b6631538316ffab2091c416a178f60a0 | 44 | 74,361.66973599327 | Chưa có trong report portfolio |
 | DQI | manwithacat-150k, SHA f6b555a64f5924254bb8478c7f95179f49aa1383434c2e8e9b692cde1c44c76b | 890 | 345,118,737,157.6359 | 346,703,820,210.0891 |
-| Chemistry | team-v60, NPZ + 15 ANGLE loaders | 427 | 294,642,169.51167506 | 294,642,169.51167506 |
+| Chemistry | team-v60, NPZ + 15 ANGLE loaders | 427 | 294,642,169.5116752 | 294,642,169.5116752 |
 
 DQI errors:
 - Salt rỗng: 0 value errors, 0 phase errors.
@@ -67,7 +67,7 @@ Các giá trị dưới đây được ghi trong log verifier v60 và được d
 | ANGLE forward + reverse | 8,044 |
 | Toffoli còn lại ngoài ANGLE | 6,662 |
 | Số shot chemistry | 78,080 |
-| Cost | 294,642,169.51167506 |
+| Cost | 294,642,169.5116752 |
 | Lambda effective suy ra từ cost / (T × Q) | 46.92156262935823 |
 
 **Không được hiểu nhầm 4,022 là Toffoli của từng loader.** Đây là số Toffoli mỗi pass ANGLE được ghi cho hệ loader; tổng block có 14,706 Toffoli. Mỗi ANGLE circuit chịu giới hạn 128 qubit. Log cũ đã kiểm tra 15 loader trên 1,220 địa chỉ và theo dõi interface, HMR phase, selection và cleanup. Notebook audit mới phải tái lập kiểm tra này trên đúng artifact 28.24094 trước khi thay đổi.
@@ -98,7 +98,7 @@ Hệ quả:
 |---|---:|---:|
 | Invsqrt | 74,361.66973599327 | **62,033.15678124123** |
 | DQI | 345,118,737,157.6359 | **287,901,076,001.271** |
-| Chemistry | 294,642,169.51167506 | **245,793,080.77096468** |
+| Chemistry | 294,642,169.5116752 | **245,793,080.77096468** |
 
 Các con số trên là ngưỡng toán học nếu hai task còn lại giữ nguyên. Đây không phải dự báo rằng từng task có thể đạt ngưỡng đó.
 
@@ -215,7 +215,7 @@ Notebook chỉ được xem là **đã triển khai code, chưa thực thi trên
 5. Xác định mapping giữa loader, batch angle, word table và Givens tree. Chỉ ghi J và K sau khi chứng minh từ interface và NPZ.
 6. Kiểm tra loader trên toàn bộ miền địa chỉ hợp lệ; dùng 1,220 địa chỉ như mốc đối chiếu từ kiểm tra v60 trước đây, nhưng official interface/verifier là chuẩn nếu domain thực tế khác.
 7. Với mỗi địa chỉ, kiểm tra cả forward và reverse; kiểm tra word đầu vào, output word, phase do HMR, classical feedback và trạng thái ancilla sau uncompute.
-8. Chạy hoặc đối chiếu official chemistry verifier và resource report. Xác nhận T=14,706, Q=427, cost=294,642,169.51167506 trên đúng manifest. Nếu baseline receipt cũ có đủ SHA và version, có thể dùng để đối chiếu; nếu không, chạy lại baseline.
+8. Chạy hoặc đối chiếu official chemistry verifier và resource report. Xác nhận T=14,706, Q=427, cost=294,642,169.5116752 trên đúng manifest. Nếu baseline receipt cũ có đủ SHA và version, có thể dùng để đối chiếu; nếu không, chạy lại baseline.
 9. Lưu chemistry_audit.json, các bảng CSV/JSON per-loader và fingerprint từng KMB.
 
 **Điều kiện hoàn tất A0:**
@@ -228,6 +228,36 @@ Notebook chỉ được xem là **đã triển khai code, chưa thực thi trên
 - Có historical replay/receipt cùng artifact SHA hoặc official verifier mới PASS; không coi cấu trúc parse thành công là bằng chứng semantic equivalence.
 
 **Không được:** sửa loader trong A0; không suy ra J từ 75/15 rồi dùng ngay làm cấu hình compiler.
+
+### A0b. Comparative audit — Maoxin123 QCC 28.24377
+
+**Nguồn:** [qcc-28-24-4-022-toffoli-chemistry-loaders](https://www.kaggle.com/code/maoxin123/qcc-28-24-4-022-toffoli-chemistry-loaders), notebook người dùng tải lên ngày 20/11/2026 (Kaggle kernel version 371632571). Đây là portfolio tham khảo, không thay thế baseline A0 và chưa phải best public của đội.
+
+**Kết luận đã rút ra khi đọc source + execution outputs:**
+- Notebook gồm 12 cells, dùng ba nguồn: invsqrt nhúng trong notebook; DQI `edcf0e62…`; Chemistry 15 KMB nhúng + W/H2_I refit.
+- Local GM trong output là **28.2437834045**; người dùng báo public score notebook là **28.24377**. Không nhập mốc này vào best public của đội cho tới khi người dùng tự nộp.
+- Invsqrt: SHA256 `d0a9a694fe04e17c50339dca2352ea45066fb11a09f05d606ae645780d5449db`, cost **74,339.709162**, 44 qubit, worst error/tolerance **0.9994556**.
+- DQI: SHA256 `edcf0e622ae130ca7f2faa88d816a380c400c1dc688fba119e485db734b8c425`, cost **345,116,150,327.713**, 890 qubit, default-salt errors 0/0.
+- Chemistry: cost **294,643,137.733571**, `lambda_eff=46.921716818`, T=14,706, Q=427, errors 0.019999999735 / 0.019999999735, E_gap=3.914898000265.
+- Chemistry baseline v60: cost **294,642,169.5116752**, `lambda_eff=46.921562629`, T=14,706, Q=427. Candidate chemistry therefore **worse by 968.221896 cost (+0.0003286%)**, with no T or Q reduction. Do not replace v60 chemistry weights with this refit.
+- Candidate KMBs: **14/15 loader hashes exactly match v60**. Only `angle_k_2.kmb` differs: v60 = `e620e957…99303f`; Maoxin = `e620e957…99303e`. A0's initial manifest had copied the candidate's `…03e` by mistake; corrected to v60 `…03f` in commit `c40dba1be27207a3f2ce771df3ef14e6e31a5eff`. Preserve the Maoxin `…03e` as a separate candidate hash, not baseline.
+- The notebook's headline 4,022 Toffoli/pass is **not a new Toffoli improvement over v60**: v60 already has 4,022/pass, 14,706 total and 427 qubits. The claimed ~64% CNOT-layer compression is interesting for circuit size/runtime but does not directly reduce the official chemistry `lambda_eff × T × Q` score.
+- Replacing components one at a time against our 28.24094 local baseline gives approximate GM effects: invsqrt **+0.00278060**, DQI **+0.00007056**, chemistry **−0.00003093**. Thus almost all of the 0.00282023 total local-GM uplift comes from invsqrt; DQI adds a small amount; chemistry slightly hurts.
+
+**Source limitations that must be fixed before adopting the candidate:**
+1. The uploaded notebook invokes each official CLI verifier once with default arguments. It does not run DQI or chemistry at `notebook-verification`; the markdown's Invsqrt `s1` statement is not reproduced by the verifier cell. Treat all alternate-salt performance as unknown.
+2. It embeds final invsqrt/KMB/weight blobs, but does not include the generator for XOR-difference loaders or the corank-2 reduced-gradient weight-refit implementation. It is an artifact donor, not a reproducible synthesis pipeline.
+3. It prints only a 12-character prefix of the rebuilt NPZ SHA, does not record the final submission ZIP SHA256, and does not assert the exact 18-member package manifest.
+4. It does not pin/fingerprint official verifier/runtime files in the notebook.
+
+**Next implementation: `A0b` portfolio comparison, not replacement of A0.**
+- Keep A0 as the immutable read-only audit of the team's 28.24094 baseline, with corrected v60 manifest.
+- Build a separate candidate audit for the Maoxin notebook artifacts and verify default + `notebook-verification` salts using the official Python verifier APIs, full shot counts and pinned runtime hashes.
+- First test a hybrid of **Maoxin invsqrt + Maoxin DQI + our v60 chemistry**. This is the likely high-value portfolio; do not include Maoxin chemistry weights by default.
+- Verify the new DQI at both salts and compare value/phase errors against v60 (current v60 alternate salt has 1 value error, 0 phase errors). Verify Invsqrt's claimed `s1` result explicitly.
+- Separately test the Maoxin `angle_k_2` candidate with v60 NPZ weights only if the official verifier and resource report show a reason; do not combine it with the worse W/H2_I refit in the first hybrid.
+- Package only after all task receipts pass, ZIP contains exactly 18 members, every member SHA is recorded, and full ZIP SHA256 is emitted.
+- Only after A0b produces a verified candidate may the best public marker change; user submission is still required to confirm public LB.
 
 ### A1. Notebook synthesis — qcc-150k-chemistry-qrom-synthesis.ipynb
 
