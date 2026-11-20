@@ -455,6 +455,18 @@ Official API contract recovered from hash-matched A0 source inspection:
 - It fingerprints the complete ordered family + factorization + tree, derives a seed from the fingerprint and salt, and calls `recover_words_from_circuits` for `inputs.num_orbitals - 1 = 75` angles.
 - The complete ordered 15-circuit family must be passed together. Per-loader comparisons must be computed by slicing the full-family recovered table, not by invoking the verifier separately on each KMB.
 
+### A0b NameError hotfix — 20/11/2026
+
+The first corrected-family notebook had one stale metadata reference: `report["replay"]["seed"]` still read the removed `REPLAY_SEED` variable, causing a `NameError` in the config cell before replay began.
+
+Fixed in commit `49ee0de456b5804fca7a66a7626a4098e0896772` (notebook blob `fc97b771a8f8e2b69d131f87a56bf451a37eeb49`):
+- Replaced the stale fixed-seed field with `seed_policy` and the configured `OFFICIAL_SALTS`.
+- After the official family fingerprint is computed, the notebook now writes `submission_sha256` and the salt-specific official seeds into the replay report.
+- Re-scanned the entire notebook: zero remaining `REPLAY_SEED` references.
+- No circuit, chemistry input, baseline ZIP, or submission artifact changed.
+
+**Status:** code-level hotfix committed and checked. Kaggle Save Version → Run All is still required; no replay result or score is claimed from this patch.
+
 ### A0b corrected family-level replay notebook
 
 Patched `qcc-150k-chemistry-semantic-mapping.ipynb`:
