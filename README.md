@@ -123,9 +123,10 @@ Các giải bổ sung vẫn chịu yêu cầu của cuộc thi về giấy phép
 [Nhật ký thử nghiệm và best hiện tại](EXPERIMENT_LOG.md) là nguồn đối chiếu bắt buộc trước khi phát triển hoặc nộp bản mới.
 
 - **Best public 28.24094**, người dùng xác nhận đã chạy và nộp portfolio 150k ngày 20/11/2026. Tăng **0.00596** so với v60 28.23498. [Notebook portfolio 150k đã dùng](notebooks/experiments/qcc-150k-portfolio-check.ipynb).
-- [Nhật ký thử nghiệm](EXPERIMENT_LOG.md) ghi dự phóng GM 28.2409631759 và kết quả public 28.24094. Cần lưu `portfolio_150k_check.json` cùng ZIP submission để khóa manifest và từng lượt salt.
+- [Nhật ký thử nghiệm](EXPERIMENT_LOG.md) lưu report `portfolio_150k_check.json`, run `portfolio-150k-fbb2ff9f44`, manifest 18 thành phần và SHA256 ZIP `63af4283…`.
+- [Notebook thử nghiệm tiếp theo: Invsqrt 43Q trên portfolio 150k](notebooks/experiments/qcc-150k-invsqrt43-frontier.ipynb) dùng đúng baseline 28.24094; chưa chạy, chỉ nộp khi official verifier xác nhận cải thiện.
 - [Baseline trước đó](notebooks/best/28.09486.ipynb) đạt 28.09486. Các nhánh P1A, P1B, P2A, P2B và P3A chưa có bằng chứng tăng điểm public.
-- Mục tiêu **30+**, mốc gần **28.30**. Kế hoạch dùng cost từ lượt verifier Kaggle `v60-fc105917b4`. [Kế hoạch và ngân sách cost](IMPROVEMENT_PLAN.md).
+- Mục tiêu **30+**, mốc gần **28.30**. Kế hoạch dùng cost từ report portfolio 150k và các verifier receipts được ghim. [Kế hoạch và ngân sách cost](IMPROVEMENT_PLAN.md).
 
 ## Tài nguyên chính thức
 
